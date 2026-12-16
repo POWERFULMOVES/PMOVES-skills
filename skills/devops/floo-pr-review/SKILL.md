@@ -1,6 +1,6 @@
 ---
 name: floo-pr-review
-description: "Use when reviewing open PRs for merge readiness, addressing bot review threads, or running the strict merge gate — REST-native sweep, thread reply+resolve, admin merge with local verification."
+description: "Use when reviewing open PRs for merge readiness, addressing bot review threads, or running the strict merge gate — GraphQL/REST sweep, thread reply+resolve, merge after local verification."
 ---
 
 # floo-pr-review — REST-native PR review chain
@@ -15,14 +15,28 @@ Sanctioned chain: **validate → resolve → run-dry → chit-packet → strict*
 ## Chain
 
 1. **Validate**: `gh pr view <n> --json state,mergeStateStatus,mergeable,statusCheckRollup,reviews,comments` per PR; `gh run list --branch <branch>` for CI. Compare failing checks against the base branch's own runs — failures identical on docs-only PRs are pre-existing base debt, not introduced.
-2. **Resolve**: fetch review threads (`gh api repos/{o}/{r}/pulls/{n}/comments`), classify per pr-monitor taxonomy (missed-signal / fix-pattern / wrong-suggestion / already-addressed), verify each against actual code/data before acting.
+2. **Resolve**: fetch review threads through GraphQL `reviewThreads` so each thread carries its `PullRequestReviewThread` id (the REST `/pulls/{n}/comments` endpoint returns individual comments whose `node_id` cannot address a thread), classify per pr-monitor taxonomy (missed-signal / fix-pattern / wrong-suggestion / already-addressed), verify each against actual code/data before acting.
 3. **Run-dry**: fix verified issues locally in worktrees (`git worktree add .wt/<name> <branch>`; symlink `node_modules` from the main checkout), run the full suite, THEN push.
 4. **Chit-packet**: encode learnings as a CGP packet (`chit.cgp.v0.2`, one constellation node per chain stage).
-5. **Strict**: admin merge in dependency order (stacked PRs first: #66 → #67), `gh pr merge <n> --admin --squash`. Strict RED on remaining lanes' actionables is correct doctrine — the gate reports them; it is not yours to force green.
+5. **Strict**: re-run the validate gate on the post-fix head, then merge in dependency order (stacked PRs first: #66 → #67) with a normal or auto merge (`gh pr merge <n> --squash` / `--auto`) once every required check is green and every review thread is resolved. Do not pass `--admin` unconditionally: it bypasses required checks and reviews, so a push in step 3 that leaves CI pending or failing could merge. Use `--admin` only where the repository's documented policy pairs it with a fail-closed closeout preflight that pins the exact head and audits every check. Strict RED on remaining lanes' actionables is correct doctrine — the gate reports them; it is not yours to force green.
 
 ## Thread reply + resolve via GraphQL
 
-Use `--input` with a JSON payload file (NOT `-f` args — multiline bodies break arg splitting):
+Fetch the thread ids first — REST review comments carry comment `node_id`s, not `PullRequestReviewThread` ids:
+
+```bash
+gh api graphql -f query='query($owner: String!, $name: String!, $n: Int!) {
+  repository(owner: $owner, name: $name) {
+    pullRequest(number: $n) {
+      reviewThreads(first: 100) {
+        nodes { id isResolved path comments(first: 1) { nodes { author { login } body } } }
+      }
+    }
+  }
+}' -F owner=POWERFULMOVES -F name=PMOVES.AI -F n=8
+```
+
+Use each unresolved node's `id` as `tid`. Then use `--input` with a JSON payload file (NOT `-f` args — multiline bodies break arg splitting):
 
 ```python
 payload = {'query': 'mutation($t: ID!, $b: String!) { addPullRequestReviewThreadReply(input: {pullRequestReviewThreadId: $t, body: $b}) { comment { id } } }', 'variables': {'t': tid, 'b': body}}

@@ -7,17 +7,35 @@ description: "Use when writing or repairing accessibility tests for React/Next.j
 
 Battle-tested patterns from repairing 82 suite tests across a Next.js + Radix + Recharts app (PMOVES-ToKenism-Multi, PRs #66/#67/#72).
 
-## Focus-order verification: reachability, not press-counting
+## Focus-order verification: ordered reachability, bounded at the target
 
-Strict 1:1 `user.tab()` press counting is brittle with composite widgets — Radix Tabs renders a `tablist` container with `tabindex=0` AND roving-tabindex triggers, so exact press positions shift. Verify **reachability in order** with a check-then-press window instead:
+Strict 1:1 `user.tab()` press counting is brittle with composite widgets — Radix Tabs renders a `tablist` container with `tabindex=0` AND roving-tabindex triggers, so exact press positions shift. Verify **ordered reachability without wrapping**: snapshot the tabbable elements once, then bound traversal at the next expected stop's position in that snapshot. A fixed press budget (e.g. "up to 6 tabs") can wrap around a short page, letting an out-of-order sequence (`A, C, B`) satisfy expectations `A, B, C`.
 
 ```typescript
+const tabbableOrder = (direction: 'forward' | 'back') => {
+  const order = Array.from(
+    document.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    ),
+  ).filter((el) => !['tablist', 'tabpanel'].includes(el.getAttribute('role') ?? ''));
+  return direction === 'back' ? order.reverse() : order;
+};
+
 const advance = async (expected: HTMLElement, direction: 'forward' | 'back') => {
-  for (let press = 0; press < 6; press++) {
-    // Check first: a pass may start with focus already on its target
-    if (document.activeElement === expected) return true;
+  if (document.activeElement === expected) return true; // pass may start on its target
+  const order = tabbableOrder(direction);
+  const target = order.indexOf(expected);
+  if (target < 0) return false;
+  let cursor = order.indexOf(document.activeElement as HTMLElement);
+  if (cursor >= target) return false; // already past the target — do not wrap
+  const start = document.activeElement;
+  while (cursor < target || cursor < 0) {
     await user.tab({ shift: direction === 'back' });
     if (document.activeElement === expected) return true;
+    if (document.activeElement === start) return false; // wrapped around the page
+    const next = order.indexOf(document.activeElement as HTMLElement);
+    if (next >= target) return false; // passed the target
+    cursor = next;
   }
   return false;
 };
@@ -25,7 +43,7 @@ const advance = async (expected: HTMLElement, direction: 'forward' | 'back') => 
 
 Composite-widget rules (WAI-ARIA):
 - `tablist` containers and `tabpanel` surfaces delegate focus — exclude from candidates (`querySelectorAll` filter on role)
-- Tab triggers legally hold focus via roving tabindex — accept a tab trigger holding focus at any step
+- Tab triggers legally hold focus via roving tabindex — accept a tab trigger holding focus at any step, but keep the expected stops ordered and never wrap past the document end
 - A pass may START with focus on its target (e.g. reverse pass begins where forward ended) — check before pressing
 
 ## jsdom environment gotchas
@@ -37,12 +55,14 @@ Composite-widget rules (WAI-ARIA):
 
 ## axe rule exclusions for deliberate patterns
 
-`aria-allowed-role` rejects `role="slider"` on text inputs — but explicit slider semantics on number/text inputs is a valid documented pattern (ARIA 1.2 allows it when keyboard behavior matches). Exclude per-call with merge semantics, never clobber existing rules:
+`aria-allowed-role` rejects `role="slider"` on text/number inputs, and that violation is real: the ARIA-in-HTML role mappings do not permit `slider` on text inputs, and `<input type="number">` already carries native `spinbutton` semantics. Implementing slider-like keyboard behavior does not make the role valid. Fix the widget markup instead — use `<input type="range">`, or a permitted focusable element with `role="slider"` and `aria-valuemin`/`aria-valuemax`/`aria-valuenow` — rather than suppressing `aria-allowed-role`.
+
+For genuinely deliberate, valid patterns, exclude per-call with merge semantics, never clobber existing rules:
 
 ```typescript
 await axe(container, {
   rules: {
-    'aria-allowed-role': { enabled: false },
+    region: { enabled: false },
     'color-contrast': { enabled: true },
   },
 });
