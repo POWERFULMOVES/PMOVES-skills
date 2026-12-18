@@ -52,15 +52,17 @@ resp="$(curl -sS --max-time 10 "${auth[@]}" "$url" 2>/dev/null || true)"
 # for downstream CGP param_surface). Prosody keys → BEATS_* env for the pipeline.
 # Response body passes via env, NOT source interpolation, and the heredoc
 # terminator is quoted: a hostile/odd resolver response cannot become code.
-RESP="$resp" python3 - "$SUIT" <<'PY' 2>/dev/null || _failopen "could not parse binding response"
+# stderr is left visible: it carries the binding summary below. stdout holds
+# only the export/unset lines, so it stays safe for eval.
+RESP="$resp" python3 - "$SUIT" <<'PY' || _failopen "could not parse binding response"
 import json, os, shlex, sys
 suit = sys.argv[1]
 raw = os.environ.get("RESP", "")
 try:
     b = json.loads(raw)
-except Exception as e:
+except Exception:
     sys.exit(1)
-if not b.get("engine"):
+if not isinstance(b, dict) or not b.get("engine"):
     sys.exit(1)
 pros = b.get("prosody") or {}
 def emit(k, v):

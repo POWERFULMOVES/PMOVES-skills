@@ -39,7 +39,7 @@ bash .claude/scripts/node-sitrep.sh 2>/dev/null || {
   case "$NATS_HOST" in ''|'0.0.0.0'|'::'|'[::]') NATS_HOST=localhost ;; esac
   # docker port ALREADY brackets IPv6; bracket only a bare one.
   case "$NATS_HOST" in \[*\]) : ;; *:*) NATS_HOST="[$NATS_HOST]" ;; esac
-  curl -sf "http://$NATS_HOST:$NATS_MON/healthz" >/dev/null 2>&1 \
+  curl -sf -m 5 "http://$NATS_HOST:$NATS_MON/healthz" >/dev/null 2>&1 \
     && echo "NATS: OK (http://$NATS_HOST:$NATS_MON)" \
     || echo "NATS: DOWN (http://$NATS_HOST:$NATS_MON)"
   echo "--- CONTAINERS ---"
@@ -79,8 +79,13 @@ The sitrep produces an audit block suitable for pasting into `AGNOTE4482PHI.t1.m
 # One derivation, one place — both halves of the endpoint vary per node.
 # Keep the monitoring endpoint apart from NATS_URL, which NATS clients read as
 # their nats:// connection URL.
-NATS_MONITOR_URL=$(bash .claude/scripts/nats-endpoint.sh)
-curl -sf "$NATS_MONITOR_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_MONITOR_URL)" || echo "NATS: DOWN ($NATS_MONITOR_URL)"
+# nats-endpoint.sh lives in PMOVES.AI: run this from the root of a PMOVES.AI checkout.
+NATS_MONITOR_URL=$(bash .claude/scripts/nats-endpoint.sh 2>/dev/null)
+if [ -z "$NATS_MONITOR_URL" ]; then
+  echo "NATS: UNKNOWN (.claude/scripts/nats-endpoint.sh not found; run from a PMOVES.AI checkout root)"
+else
+  curl -sf -m 5 "$NATS_MONITOR_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_MONITOR_URL)" || echo "NATS: DOWN ($NATS_MONITOR_URL)"
+fi
 git log --oneline -1
 git worktree list | wc -l
 ```

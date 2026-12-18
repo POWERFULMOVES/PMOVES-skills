@@ -12,7 +12,7 @@ Copied unchanged from POWERFULMOVES/PMOVES.AI at `6b9e16e3811c7a02f3811f6bdac75b
 | `p7-stage` | `autonomous-ai-agents` | `.claude/skills/p7-stage` |
 | `persona-bind` | `autonomous-ai-agents` | `.claude/skills/persona-bind` |
 | `pmoves-kimi-bootstrap` | `autonomous-ai-agents` | `.kimi/skills/pmoves-kimi-bootstrap` |
-| `comfy-operate-image` | `comfy` | `.claude/skills/comfy-operate-image` |
+| `comfy-operate-image` | `media` | `.claude/skills/comfy-operate-image` |
 | `a0-archon-bridge` | `devops` | `.claude/skills/a0-archon-bridge` |
 | `known-roads` | `devops` | `.claude/skills/known-roads` |
 | `mesh-egress-ab` | `devops` | `.claude/skills/mesh-egress-ab` |

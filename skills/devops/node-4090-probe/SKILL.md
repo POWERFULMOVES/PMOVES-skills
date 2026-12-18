@@ -15,6 +15,8 @@ profile: GPU, CPU, NIC stats (including collision counters), Unifi network
 topology, and system memory. Output feeds into the node TAC tree and ghost
 detector pipeline.
 
+**Run from a PMOVES.AI checkout.** This skill installs from PMOVES-skills, but the scripts and make targets below live in PMOVES.AI. Run the commands from the root of a PMOVES.AI checkout.
+
 ## Run (Windows)
 
 ```powershell

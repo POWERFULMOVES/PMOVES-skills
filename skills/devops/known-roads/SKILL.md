@@ -223,12 +223,12 @@ the tests are script-style — **not pytest-collectable**. `make` collapses ever
 nonzero exit to 2, so call them directly:
 
 ```bash
-cd .claude/hooks/damage-control
+(cd .claude/hooks/damage-control
 for t in test_gitlock_allowlist.py test_interpreter_writes.py test_insight_edits.py \
          test_dockerfile_domain.py test_topic_domain.py test_proportionality.py \
          test_bash_known_roads.py test_grant_expiry.py test_fail_closed.py; do
   python3 "$t" >/dev/null 2>&1; echo "rc=$? $t"
-done
+done)   # subshell: the shell stays at the repo root for the sweep below
 ```
 
 `test_proportionality.py` is the template for the shape that matters: every ALLOW

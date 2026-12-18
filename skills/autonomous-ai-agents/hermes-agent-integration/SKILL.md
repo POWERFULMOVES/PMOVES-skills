@@ -99,7 +99,7 @@ Hermes Agent publishes to these subjects when integrated:
 | Model not responding | `hermes --profile pmoves-hermes doctor` then `hermes model` |
 | NATS events not publishing | Verify NATS_URL in profile .env; check `nats sub hermes.gateway.health.v1` |
 | Skills not loading | `hermes --profile pmoves-hermes skills list` then `/reload-skills` |
-| Secrets redaction blocking | `hermes config set security.redact_secrets false` (restart required) |
+| Secrets redaction blocking | Keep redaction on. Only for a deliberate debugging session: `hermes config set security.redact_secrets false`, restart, debug, then `hermes config set security.redact_secrets true` and restart again |
 
 ## Related
 

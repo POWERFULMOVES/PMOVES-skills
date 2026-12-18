@@ -176,13 +176,15 @@ locally".
 
 ## Cross-references
 
-- Service spec: [`pmoves/docs/specs/p7-service-spec-2026-07-20.md`](../../pmoves/docs/specs/p7-service-spec-2026-07-20.md)
-- Canonical CHIT checklist: [`pmoves/docs/ROOM_MANIFEST_CONTRACT.md`](../../pmoves/docs/ROOM_MANIFEST_CONTRACT.md)
-- Rooms-on-a-stage model: [`pmoves/docs/ROOMS_ON_A_STAGE.md`](../../pmoves/docs/ROOMS_ON_A_STAGE.md)
-- Schema extensions (operator-approved 2026-07-20): [`pmoves/docs/specs/room-manifest-schema-extensions-2026-07-20.md`](../../pmoves/docs/specs/room-manifest-schema-extensions-2026-07-20.md)
-- Service code: [`pmoves/services/p7-room-orchestrator/`](../../pmoves/services/p7-room-orchestrator/)
-- Service README: [`pmoves/services/p7-room-orchestrator/README.md`](../../pmoves/services/p7-room-orchestrator/README.md)
-- Operator slash command: [`.claude/commands/p7/room.md`](../commands/p7/room.md)
-- A2UI bridge consumer (auto-forwards to WebSocket): [`pmoves/services/a2ui-nats-bridge/bridge.py`](../../pmoves/services/a2ui-nats-bridge/bridge.py)
+These live in PMOVES.AI (linked at the commit this skill was migrated from).
+
+- Service spec: [`pmoves/docs/specs/p7-service-spec-2026-07-20.md`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/pmoves/docs/specs/p7-service-spec-2026-07-20.md)
+- Canonical CHIT checklist: [`pmoves/docs/ROOM_MANIFEST_CONTRACT.md`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/pmoves/docs/ROOM_MANIFEST_CONTRACT.md)
+- Rooms-on-a-stage model: [`pmoves/docs/ROOMS_ON_A_STAGE.md`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/pmoves/docs/ROOMS_ON_A_STAGE.md)
+- Schema extensions (operator-approved 2026-07-20): [`pmoves/docs/specs/room-manifest-schema-extensions-2026-07-20.md`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/pmoves/docs/specs/room-manifest-schema-extensions-2026-07-20.md)
+- Service code: [`pmoves/services/p7-room-orchestrator/`](https://github.com/POWERFULMOVES/PMOVES.AI/tree/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/pmoves/services/p7-room-orchestrator)
+- Service README: [`pmoves/services/p7-room-orchestrator/README.md`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/pmoves/services/p7-room-orchestrator/README.md)
+- Operator slash command: [`.claude/commands/p7/room.md`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/.claude/commands/p7/room.md)
+- A2UI bridge consumer (auto-forwards to WebSocket): [`pmoves/services/a2ui-nats-bridge/bridge.py`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/6b9e16e3811c7a02f3811f6bdac75bbcf111a88d/pmoves/services/a2ui-nats-bridge/bridge.py)
 - AGNOTE lane trail: `pmoves/docs/AGENTS/AGNOTE4482PHI.t1.md` (search "Mavis::OPEN-ROOM-LANE")
 - Related skills: `pmoves-nats-subject-audit`, `pmoves-chit-sign`, `pmoves-mesh-preflight`

@@ -25,13 +25,21 @@ Launch the PMOVES demo room from 4090 Claude Code.
    ```bash
    ollama pull hermes3:8b
    ```
-2. **PMOVES-Agent-Zero** submodule initialized:
+2. **PMOVES-Agent-Zero** submodule initialized (from the PMOVES.AI checkout root).
+   For the Pinokio launch, initialize **PMOVES-pinokio** too:
    ```bash
    git submodule update --init PMOVES-Agent-Zero
+   git submodule update --init PMOVES-pinokio   # Pinokio launch only
    ```
-3. **Agent Zero venv** created:
+3. **Agent Zero venv** created. `python -m venv` makes `.venv/bin` on Linux and
+   macOS and `.venv\Scripts` on Windows:
    ```bash
-   cd PMOVES-Agent-Zero && python -m venv .venv && .venv/Scripts/activate && pip install -r requirements.txt
+   # Linux / macOS
+   cd PMOVES-Agent-Zero && python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
+   ```
+   ```powershell
+   # Windows (PowerShell)
+   cd PMOVES-Agent-Zero; python -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt
    ```
 
 ## Pinokio launch (one-click)
@@ -46,9 +54,16 @@ pterm start PMOVES-pinokio/api/pmoves-pbnj/demo.js
 ## Manual launch
 
 ```bash
+# Linux / macOS
 cd PMOVES-Agent-Zero
-.venv/Scripts/python.exe run_ui.py --port 8080
+.venv/bin/python run_ui.py --port 8080
 # then open http://localhost:8080
+```
+
+```powershell
+# Windows (PowerShell)
+cd PMOVES-Agent-Zero
+.\.venv\Scripts\python.exe run_ui.py --port 8080
 ```
 
 ## NATS event published on launch

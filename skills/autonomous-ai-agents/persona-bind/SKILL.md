@@ -63,7 +63,8 @@ uv run python -m pmoves.tools.beats_to_voice from-bpm \
 Env: `GATEWAY_URL` (default `http://localhost:8055`), `FLUTE_API_KEY` (if the
 gateway enforces it).
 
-Manual fallback (no gateway): `export BEATS_VOICE=dr-bean`.
+Manual fallback (no gateway): clear the previous persona's values first, then set the suit:
+`unset BEATS_VOICE BEATS_ENGINE BEATS_VOICE_ID BEATS_PROVIDER BEATS_BPM BEATS_RATE BEATS_EXPRESSIVITY BEATS_NODE; export BEATS_VOICE=dr-bean`.
 
 ## CGP control_plane.param_surface Overrides
 
@@ -80,6 +81,16 @@ endpoint as `BEATS_*` env vars:
 | `BEATS_EXPRESSIVITY` | `prosody.expressivity` | `temperature` |
 | `BEATS_NODE` | `node` | host-affinity target |
 
+**What the pipeline reads today.** `beats_to_voice` (PMOVES.AI
+`pmoves/tools/beats_to_voice.py`) reads only `BEATS_VOICE` (sent as the
+suit name) and `BEATS_AGENT_ID` from the environment, plus the `--bpm` flag
+above. Its synthesis call still fixes `provider=ultimate_tts` and
+`engine=kokoro`, and derives `speaking_rate` from BPM. So `BEATS_ENGINE`,
+`BEATS_VOICE_ID`, `BEATS_PROVIDER`, `BEATS_RATE`, `BEATS_EXPRESSIVITY` and
+`BEATS_NODE` are exported for consumers that read them, and do not change
+this CLI pipeline's engine, voice ID, rate, expressivity or node until
+`beats_to_voice` reads them.
+
 To change a suit's values, edit `pmoves/configs/agent-profiles/minimax_edition.yaml`
 (the resolver reads + overrides its `param_surface`) — do **not** re-add a
 hardcoded table here (that reintroduces the drift this wiring removed).
@@ -93,7 +104,7 @@ echo "BEATS_VOICE=${BEATS_VOICE:-default (no persona bound)}"
 ## Reset to Default
 
 ```bash
-unset BEATS_VOICE
+unset BEATS_VOICE BEATS_ENGINE BEATS_VOICE_ID BEATS_PROVIDER BEATS_BPM BEATS_RATE BEATS_EXPRESSIVITY BEATS_NODE
 ```
 
 ## Notes

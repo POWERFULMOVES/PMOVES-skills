@@ -228,8 +228,8 @@ def cmd_trail(args) -> int:
                 rows.append(json.loads(line))
             except json.JSONDecodeError:
                 continue
-    print(f"{len(rows)} recorded crossing(s); last {min(limit, len(rows))}:\n")
-    for row in rows[-limit:]:
+    print(f"{len(rows)} recorded crossing(s); last {max(0, min(limit, len(rows)))}:\n")
+    for row in (rows[-limit:] if limit > 0 else []):
         print(f"  {row.get('ts','?'):20s} {row.get('domain','?'):11s} "
               f"{row.get('tool','?'):6s} {row.get('reason','?'):24s} {row.get('file','?')}")
     by_domain = {}

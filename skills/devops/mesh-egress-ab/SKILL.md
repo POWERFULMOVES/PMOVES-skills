@@ -9,6 +9,8 @@ Repeatable, node-agnostic egress measurement + capacity planning. Born from the 
 
 Script: `deploy/provision/mesh-egress-ab.sh` (portable — `curl` + `awk` only for `measure`/`capacity`; adds the `tailscale` CLI for auto `ab`). Runs on Linux, macOS, and Android/Termux.
 
+**Run from a PMOVES.AI checkout.** This skill installs from PMOVES-skills, but the scripts and make targets below live in PMOVES.AI. Run the commands from the root of a PMOVES.AI checkout.
+
 ## When to use
 
 - **Pilot demos / field data** — capture a clean direct-vs-mesh A/B at a resident's location (e.g. SLATE on the Starlink Mini).

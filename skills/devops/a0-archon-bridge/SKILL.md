@@ -104,5 +104,8 @@ ok = b.get('status') == 'ok' and rt.get('status') == 'ok' and '404' not in rt.ge
 print(json.dumps({'status': b.get('status'), 'runtime': rt, 'verdict': 'HEALTHY' if ok else 'UNREACHABLE-CONNECTOR'}))
 sys.exit(0 if ok else 1)"
 python3 -c "import urllib.request,json; r=urllib.request.Request('http://localhost:8080/sessions',data=json.dumps({'message':'reply: OK'}).encode(),headers={'Content-Type':'application/json'}); print(json.load(urllib.request.urlopen(r,timeout=120)))"
+# SKILLS_HOME: the folder skills are installed in (project: ./.agents/skills,
+# global: ~/.agents/skills). Defaults to the project install.
+SKILLS_HOME="${SKILLS_HOME:-.agents/skills}"
 python3 "$SKILLS_HOME/pmoves-nats-subject-audit/scripts/audit.py"   # then re-check orphans against :9223
 ```

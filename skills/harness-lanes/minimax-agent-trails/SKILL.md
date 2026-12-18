@@ -56,6 +56,12 @@ Navigate PMOVES agent execution through the AGENT TRAILS roguelike visualization
 
 ## Workflow
 
+> **Planned, not shipped.** The `agent-trails-navigate.py`, `time-crystal-save.py`,
+> `time-crystal-rewind.py` and `lane-shift.py` commands below are the design from
+> PMOVES.AI `pmoves/docs/AGENT_TRAILS.md`. No implementation exists yet, in this
+> repo or in PMOVES.AI, so a clean install cannot run them. Treat this section
+> as the interface to build, not a runnable procedure.
+
 ### 1. Initialize Agent Lane
 
 ```yaml
