@@ -101,18 +101,26 @@ hermes cron create "0 8 * * *" "Run PMOVES daily briefing: check n8n/Archon heal
 
 ## Zero-retention note
 
-n8n stores workflow execution data in its SQLite/Postgres volume. For zero-retention operation, stop saving executions and prune anything left:
+n8n stores workflow execution data in its SQLite/Postgres volume. Zero retention means n8n never saves the execution, so set the instance defaults to save nothing:
 
 ```bash
 EXECUTIONS_DATA_SAVE_ON_SUCCESS=none
 EXECUTIONS_DATA_SAVE_ON_ERROR=none
 EXECUTIONS_DATA_SAVE_ON_PROGRESS=false
 EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS=false
-EXECUTIONS_DATA_PRUNE=true
-EXECUTIONS_DATA_MAX_AGE=1   # hours
 ```
 
-Or run sensitive document steps in E2B sandbox nodes.
+- Each workflow's own settings (Workflow settings > "Save successful/failed
+  production executions", "Save manual executions", "Save execution progress")
+  override these defaults. Set every one of them to the default or to
+  "Do not save" on workflows that touch sensitive documents, and check them in
+  review.
+- Pruning (`EXECUTIONS_DATA_PRUNE=true`, `EXECUTIONS_DATA_MAX_AGE` in hours) only
+  deletes saved executions after a delay. It is cleanup for anything already
+  saved, not zero retention.
+- Running a document step in an E2B sandbox keeps the document out of n8n's
+  payload only if the node passes a reference, not the content. It does not
+  change what n8n saves, so the settings above still apply.
 
 ## Next implementation steps
 
