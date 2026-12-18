@@ -42,7 +42,10 @@ Claude Code project install, `.agents/skills` for a skills CLI project install, 
 ```bash
 # Resolve <suit> via /v1/voice/binding and export BEATS_VOICE + resolved params.
 eval "$(bash "$SKILLS_HOME/persona-bind/bind.sh" mr-clean)"
-#   optional 2nd arg = agent identity (default $PMOVES_AGENT_ID or 4090-claude):
+#   optional 2nd arg = agent identity (default $PMOVES_AGENT_ID or 4090-claude).
+#   The bind always exports BEATS_AGENT_ID from that choice, so without a 2nd arg
+#   it REPLACES any BEATS_AGENT_ID already set with $PMOVES_AGENT_ID or 4090-claude.
+#   Pass the 2nd arg to keep a specific identity:
 #   eval "$(bash "$SKILLS_HOME/persona-bind/bind.sh" dr-bean 4090-claude)"
 
 # Dry run (prints the exports + a summary on stderr, applies nothing):

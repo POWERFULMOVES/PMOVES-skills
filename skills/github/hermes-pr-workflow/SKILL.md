@@ -74,16 +74,20 @@ Expected behavior:
 
 ### Multi-User Support (Alice/Bob Pattern)
 
-In `hermes-agent.room.control.json`:
+`multi_user` is not part of `room.manifest.v1`, so it lives in the extras file that
+runtime P7 and Hermes read, `pmoves/config/rooms/hermes-agent.room.control.extras.json`
+(not in `hermes-agent.room.control.json`, which must stay schema-valid):
 
 ```json
 {
   "multi_user": {
     "enabled": true,
+    "max_users_per_node": 10,
     "user_isolation": {
       "skills": "per_user",
       "memory": "per_user",
-      "sandbox": "per_user"
+      "sandbox": "per_user",
+      "env_vars": "per_user"
     }
   }
 }

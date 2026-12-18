@@ -55,7 +55,8 @@ bot-gate on this node.
 
 ## Ingesting (bounded — never fan out a whole large playlist)
 
-Resolve the latest N ids with the flat print above, then ingest each:
+Take the latest N ids from the date-sorted list above (not the flat print, which
+is in playlist order), then ingest each:
 
 ```bash
 curl -s -X POST http://localhost:8077/yt/ingest -H 'Content-Type: application/json' \

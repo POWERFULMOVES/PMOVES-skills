@@ -35,13 +35,13 @@ hand-written row in any other shape is silently skipped by all of them.
    summary. No plaintext secrets — only references (paths, IDs).
 2. **Sign.** Preferred: `make -C pmoves sign-trail AGENT=<agent_id>
    SUMMARY="..." PHASE="..."` (resolves `CHIT_PASSPHRASE` from the tier envs;
-   degrades to unsigned-local when unset — expected in dev). Capture the
-   artifact `pmoves/docs/logs/graphiti_signed_latest.json`: `sig.kid`,
-   `sig.hmac`, `timestamp`.
-   **Unsigned-local (no `sig` in the artifact):** report the result as
-   unsigned, then do step 3 only. Skip the signed ACK (step 4) and the
-   `chit.signed.v1` publish (step 5), since both need `sig.kid` and `sig.hmac`.
-   Check with `jq -e '.sig.hmac' pmoves/docs/logs/graphiti_signed_latest.json`.
+   degrades to unsigned-local when unset — expected in dev). Then check the
+   artifact `pmoves/docs/logs/graphiti_signed_latest.json` for a signature
+   first: `jq -e '.sig.hmac' pmoves/docs/logs/graphiti_signed_latest.json`.
+   - **Signed:** capture `sig.kid`, `sig.hmac` and `timestamp`, and do steps 3 to 6.
+   - **Unsigned-local (no `sig`):** capture only `timestamp`, report the result
+     as unsigned, and do step 3 only. Skip the signed ACK (step 4) and the
+     `chit.signed.v1` publish (step 5), since both need `sig.kid` and `sig.hmac`.
 3. **File register rows through the tooling.** Never hand-edit
    `pmoves/docs/AGENTS/AGNOTE4482PHI.t1.md`:
    - claim a lane: `make -C pmoves register-claim OWNER='...' BRANCH=... TTL=72h ARGS='--scope-file=<file>'` (long prose via scope file: the command line re-parses)

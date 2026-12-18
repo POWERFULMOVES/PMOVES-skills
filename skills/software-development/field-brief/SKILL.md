@@ -21,8 +21,10 @@ implementation, trail is signed on completion.
 BRIEF_NAME="add-nats-health-check"
 # Quoted delimiter: the Markdown backticks below stay text, not command substitution.
 # The heading line is written first, so it is the only place the name is expanded.
-printf '# %s\n' "$BRIEF_NAME" > ".kilo/command/${BRIEF_NAME}.md"
-cat >> ".kilo/command/${BRIEF_NAME}.md" << 'EOF'
+mkdir -p .kilo/command
+{
+printf '# %s\n' "$BRIEF_NAME"
+cat << 'EOF'
 
 ## Arguments
 
@@ -52,7 +54,7 @@ Files to modify:
 - Publish interval: 30s
 - Payload: `{service, status, ts, node}`
 EOF
-echo "Brief created: .kilo/command/${BRIEF_NAME}.md"
+} > ".kilo/command/${BRIEF_NAME}.md" && echo "Brief created: .kilo/command/${BRIEF_NAME}.md"
 ```
 
 ## Existing Briefs

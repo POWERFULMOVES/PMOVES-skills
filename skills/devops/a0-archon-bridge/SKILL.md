@@ -84,7 +84,7 @@ Work submission goes through REST conversation endpoints (see `make archon-nativ
 
 ## Gotchas
 
-- NATS monitoring: host port is **9223** (container 8222). The audit script tries `$NATS_MONITORING_PORT` (default 9223) first, then 8222. If neither answers it exits 3 and prints no orphan list, so any orphans it does print came from a live endpoint and are real
+- NATS monitoring: host port is **9223** (container 8222). The audit script tries `$NATS_MONITORING_PORT` (default 9223) first, then 8222; `NATS_MONITOR_URL`, when set, replaces both. If no endpoint answers it exits 3 and prints no orphan list, so a port mistake no longer shows up as orphans. Orphans it does print came from a live endpoint, but check them against the stream list if the monitor's response looked partial
 - NATS connect string lives in env.shared (`NATS_PASSWORD`), not exported on the host shell
 - TensorZero gateway :3030 has no auth (network-local posture) — probes prove routing, never credentials
 - A0 inner runtime registers handlers under the `/api/` prefix; fork docs (connectivity.md) show unprefixed names — trust the probe, file the doc bug
@@ -109,5 +109,5 @@ python3 -c "import urllib.request,json; r=urllib.request.Request('http://localho
 # SKILLS_HOME: the folder skills are installed in (project: ./.agents/skills,
 # global: ~/.agents/skills). Defaults to the project install.
 SKILLS_HOME="${SKILLS_HOME:-.agents/skills}"
-python3 "$SKILLS_HOME/pmoves-nats-subject-audit/scripts/audit.py"   # exit 3 = monitoring unreachable (no comparison ran); exit 0 = orphans listed are real
+python3 "$SKILLS_HOME/pmoves-nats-subject-audit/scripts/audit.py"   # exit 3 = monitoring unreachable (no comparison ran); exit 0 = compared against a live endpoint
 ```

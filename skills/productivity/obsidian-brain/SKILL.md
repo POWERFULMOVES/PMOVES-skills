@@ -26,7 +26,8 @@ summaries back, and cross-reference vault notes with PMOVES repo state.
 3. **Check the REST API** (load the key into this shell first; writing it to
    `.env.local` does not set it here, and this reads only that one line):
    ```bash
-   export OBSIDIAN_API_KEY="$(grep -m1 '^OBSIDIAN_API_KEY=' .env.local | cut -d= -f2-)"
+   # takes the value after `=` and drops one pair of surrounding quotes, if present
+   export OBSIDIAN_API_KEY="$(grep -m1 '^OBSIDIAN_API_KEY=' .env.local | cut -d= -f2- | sed -E 's/^"(.*)"$/\1/; s/^'"'"'(.*)'"'"'$/\1/')"
    curl -sf -H "Authorization: Bearer ${OBSIDIAN_API_KEY}" http://localhost:27123/vault/ | head -20
    ```
    This proves the plugin answers. It does not prove your agent can reach the vault.
