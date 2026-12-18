@@ -47,14 +47,14 @@ fi
 
 if [[ -n "$PY" && -f "${REPO_ROOT}/pmoves/config/fork_registry.json" ]]; then
   SYNC_FALSE="$($PY -c "
-import json
+import json, sys
 try:
-    data = json.load(open('${REPO_ROOT}/pmoves/config/fork_registry.json', encoding='utf-8'))
+    data = json.load(open(sys.argv[1], encoding='utf-8'))
     forks = data.get('forks', {})
     print(' '.join(name for name, info in forks.items() if not info.get('sync', True)))
 except Exception:
     pass
-" 2>/dev/null)"
+" "${REPO_ROOT}/pmoves/config/fork_registry.json" 2>/dev/null)"
 fi
 
 # Top-level submodule status ONLY (NOT --recursive — that hangs)
@@ -102,13 +102,13 @@ while IFS= read -r line; do
   # Compute commits behind using the TRACKED branch (NOT origin/main blindly)
   # No fetch — uses whatever refs are already local. For fresh upstream data,
   # run: gh workflow run fork-sync.yml --ref main -f dry_run=true -f max_forks=40
+  # Only the configured tracked ref: comparing against another branch would
+  # report a count under the wrong label. Unavailable stays "?".
   behind="?"
-  for ref in "origin/${tracked_branch}" "origin/PMOVES.AI-Edition-Hardened" "origin/main" "origin/master"; do
-    if git -C "${REPO_ROOT}/${sm_path}" rev-parse --verify "${ref}" >/dev/null 2>&1; then
-      behind="$(git -C "${REPO_ROOT}/${sm_path}" rev-list --count "HEAD..${ref}" 2>/dev/null || echo '?')"
-      break
-    fi
-  done
+  ref="origin/${tracked_branch}"
+  if git -C "${REPO_ROOT}/${sm_path}" rev-parse --verify "${ref}" >/dev/null 2>&1; then
+    behind="$(git -C "${REPO_ROOT}/${sm_path}" rev-list --count "HEAD..${ref}" 2>/dev/null || echo '?')"
+  fi
 
   # Dirty check
   if [[ -n "$(git -C "${REPO_ROOT}/${sm_path}" status --short 2>/dev/null)" ]]; then

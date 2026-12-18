@@ -15,6 +15,8 @@ concern covered by `deploy:secrets-funnel`.
 
 ## Run
 
+Run from the root of a PMOVES.AI checkout: the files checked below live there.
+
 ```bash
 PASS=0; FAIL=0
 
@@ -28,8 +30,9 @@ check() {
 }
 
 # 1. node-4090-probe SKILL.md: no BLOCKED notice
-BLOCKED=$(grep -c "BLOCKED" .claude/skills/node-4090-probe/SKILL.md 2>/dev/null)
-[ $? -le 1 ] || BLOCKED=99   # grep exits 1 on zero matches; only 2 (read error) is a failure
+# grep -c exits 1 on zero matches (still prints 0); only 2 (read error) is a failure.
+# Handle the status on the same line so errexit shells do not stop here.
+BLOCKED=$(grep -c "BLOCKED" .claude/skills/node-4090-probe/SKILL.md 2>/dev/null) || { [ $? -eq 1 ] || BLOCKED=99; }
 check "SKILL.md: no BLOCKED notice" "[ \"$BLOCKED\" = \"0\" ]"
 
 # 2. json-to-profile.py: unifi_topology wired (PR #1599)
@@ -38,7 +41,7 @@ check "json-to-profile.py: unifi_topology wired" \
 
 # 3. TAC: probe-wire status=done (PR #1599)
 check "TAC: probe-wire status=done" \
-  "grep -A8 'probe-wire' pmoves/configs/tac_trees/node-4090-laptop.tac.yaml | grep -q 'status: done'"
+  "awk '/- id: n4090.shift-crew.probe-wire\$/{f=1;next} f&&/- id:/{exit} f' pmoves/configs/tac_trees/node-4090-laptop.tac.yaml | grep -q 'status: done'"
 
 echo ""
 echo "W0 substrate: $PASS passed, $FAIL failed"

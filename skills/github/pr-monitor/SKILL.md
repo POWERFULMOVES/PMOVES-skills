@@ -29,13 +29,17 @@ description: >
    flow run, 5th attempt clean, per that PR's skill commit. No run ID was
    recorded.)
 
+   Run from the PMOVES.AI checkout root. Each block stands alone, so it works
+   when every block runs in a fresh shell:
+
    ```bash
-   cd pmoves
+   ok=0
    for i in 1 2 3 4 5; do
-     make pr-monitor && break
-     echo "[pr-monitor-skill] attempt $i failed — backing off 20s"
-     sleep 20
+     make -C pmoves pr-monitor && { ok=1; break; }
+     echo "[pr-monitor-skill] attempt $i failed"
+     [ "$i" -lt 5 ] && { echo "backing off 20s"; sleep 20; }
    done
+   [ "$ok" = 1 ] || { echo "[pr-monitor-skill] all 5 attempts failed; the reports below are stale, stop here" >&2; false; }
    ```
 
 2. **Read the artifacts** (regenerated each run, never committed by default):
@@ -52,7 +56,7 @@ description: >
 4. **Encode the CHIT packet** (only when learnings are worth carrying):
 
    ```bash
-   make pr-monitor-chit-packet
+   make -C pmoves pr-monitor-chit-packet
    ```
 
    → `pmoves/docs/logs/pr_monitor_learnings_latest.cgp.json`
@@ -60,7 +64,7 @@ description: >
 5. **Gate** before merge:
 
    ```bash
-   make chit-flow-pr-monitor-strict
+   make -C pmoves chit-flow-pr-monitor-strict
    ```
 
    Strict RED is correct behavior while other lanes' actionables remain —

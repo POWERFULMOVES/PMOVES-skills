@@ -37,13 +37,17 @@ Build, configure, and integrate MCP servers that enable PMOVES agents to interac
 # Python FastMCP pattern
 from fastmcp import FastMCP
 
-mcp = FastMMC("pmoves-custom-server")
+mcp = FastMCP("pmoves-custom-server")
 
 @mcp.tool()
 def get_status(service: str) -> dict:
     """Get health status of a PMOVES service."""
     # Implementation
     return {"service": service, "status": "healthy"}
+
+
+if __name__ == "__main__":
+    mcp.run()  # stdio transport, which the "local" entry in kilo.json launches
 ```
 
 ### Step 2: Register in kilo.json
@@ -66,8 +70,9 @@ def get_status(service: str) -> dict:
 ### Step 3: Test Connectivity
 
 ```bash
-# Check MCP server responds
-curl -sf http://localhost:8080/healthz
+# List the registered server's tools over its own MCP transport (stdio);
+# get_status must appear. (localhost:8080/healthz is Agent Zero, not this server.)
+npx @modelcontextprotocol/inspector --cli python -m pmoves.tools.mcp.custom_server --method tools/list
 
 # Verify in KiloCode
 # Use /mcps command to list available MCP tools

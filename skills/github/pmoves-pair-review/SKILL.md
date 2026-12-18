@@ -55,8 +55,10 @@ This is a workflow skill (no script). The full operations guide is at `pmoves/do
 ```bash
 # List open PRs awaiting your reciprocal review
 gh pr list --repo POWERFULMOVES/PMOVES.AI --state open --author '@me' --limit 10  # your PRs (sanity check what mirror should review)
-gh pr list --repo POWERFULMOVES/PMOVES.AI --state open --json number,title,author,reviews \
-  --jq '.[] | select(.author.login != "<your-handle>") | "\(.number) \(.title) — reviews: \([.reviews[].author.login] | unique | join(\",\"))"'
+# Peer sessions may share one GitHub account, so select by branch, not author:
+# skip only your own session's branch prefix.
+gh pr list --repo POWERFULMOVES/PMOVES.AI --state open --json number,title,headRefName,reviews \
+  --jq '.[] | select(.headRefName | startswith("<your-branch-prefix>") | not) | "\(.number) \(.title) [\(.headRefName)] — reviews: \([.reviews[].author.login] | unique | join(","))"'
 
 # Wait for Codex/CodeRabbit to submit first if it hasn't — automated reviewer
 # observations are independent of peer-CLAUDE angle; let them surface before your review

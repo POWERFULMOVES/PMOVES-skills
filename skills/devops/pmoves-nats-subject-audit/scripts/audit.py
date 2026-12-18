@@ -103,7 +103,8 @@ def parse_declared() -> set[str]:
     return declared
 
 
-def fetch_live() -> set[str]:
+def fetch_live() -> set[str] | None:
+    """Configured subjects, or None when no monitoring endpoint answered."""
     candidates = _monitor_urls()
     data = None
     errors: list[str] = []
@@ -120,7 +121,7 @@ def fetch_live() -> set[str]:
         # port from the host.
         for err in errors:
             print(f"WARN: cannot reach NATS monitor at {err}", file=sys.stderr)
-        return set()
+        return None
 
     live: set[str] = set()
     # /jsz schema: account_details[].stream_detail[].config.subjects + consumer_detail[].config.filter_subject
@@ -152,22 +153,38 @@ def _subject_regex(subject: str) -> str:
     return r"\.".join(parts)
 
 
+def _overlap(a: list[str], b: list[str]) -> bool:
+    """True when some concrete subject matches both token lists.
+    `*` is exactly one token; a terminal `>` is one or more tokens."""
+    if not a and not b:
+        return True
+    if a and a[0] == ">":
+        return len(b) >= 1
+    if b and b[0] == ">":
+        return len(a) >= 1
+    if not a or not b:
+        return False
+    if a[0] == "*" or b[0] == "*" or a[0] == b[0]:
+        return _overlap(a[1:], b[1:])
+    return False
+
+
 def is_match(declared: str, live: str) -> bool:
     """Account for wildcards on either side: `archon.mint.*.v1` matches `archon.mint.agent.v1`,
-    and `foo.>` matches `foo.bar.baz`."""
+    `foo.>` matches `foo.bar.baz`, and `foo.*.bar` overlaps `foo.baz.*`."""
     if declared == live:
         return True
-    if "*" not in declared and "*" not in live and ">" not in declared and ">" not in live:
-        return False
-    return (
-        re.fullmatch(_subject_regex(declared), live) is not None
-        or re.fullmatch(_subject_regex(live), declared) is not None
-    )
+    return _overlap(declared.split("."), live.split("."))
 
 
 def main() -> int:
     declared = parse_declared()
     live = fetch_live()
+    if live is None:
+        # No endpoint answered: an empty inventory here would mark every
+        # declaration as an orphan, which the data does not support.
+        print("ERROR: NATS monitoring unavailable; skipping the comparison", file=sys.stderr)
+        return 3
 
     if not declared and not live:
         print("ERROR: no declared subjects parsed AND no live subjects observed", file=sys.stderr)

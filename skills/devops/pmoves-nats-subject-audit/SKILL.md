@@ -7,11 +7,13 @@ user-invocable: false
 
 # pmoves-nats-subject-audit
 
-Compares NATS subjects **declared** in the canonical context docs against subjects **observed live** on the JetStream monitoring endpoint. Emit three buckets so a contributor adding a new publisher/subscriber knows whether the subject is:
+Compares NATS subjects **declared** in the canonical context docs against subjects **configured** in JetStream (stream subjects and consumer filters, read from the monitoring endpoint). Emit three buckets so a contributor adding a new publisher/subscriber knows whether the subject is:
 
-- `declared-not-live` — orphan: docs claim it, JetStream has never seen it (stale doc OR producer missing)
-- `live-not-declared` — unknown: traffic exists but no doc entry (drift, must add to context)
-- `declared-and-live` — ok
+- `declared-not-live` — orphan: docs claim it, but no stream or consumer is configured for it (stale doc OR missing config)
+- `live-not-declared` — unknown: a stream or consumer is configured for it, but no doc entry (drift, must add to context)
+- `declared-and-live` — ok: documented and configured
+
+These buckets describe configuration coverage only. They do not show whether anything publishes on a subject or what message history JetStream holds. If the monitoring endpoint cannot be reached, the audit exits 3 and skips the comparison.
 
 ## When to invoke
 

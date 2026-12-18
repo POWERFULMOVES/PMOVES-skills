@@ -37,27 +37,32 @@ Execute multimodal verification of PMOVES service outputs using text analysis, a
 ### 1. Collect Evidence
 
 ```bash
+# One evidence directory for collection, checks and binding
+EVIDENCE_DIR=$(mktemp -d /tmp/verify_XXXXXX)
+
 # Screenshot capture
-grim -o <output> /tmp/verify_screen.png
+grim -o <output> "$EVIDENCE_DIR/screen.png"
 
 # Video frame extraction
-ffmpeg -i <video> -vf "select=eq(n\,30)" -vsync 0 /tmp/frame.png
+ffmpeg -i <video> -vf "select=eq(n\,30)" -vsync 0 "$EVIDENCE_DIR/frame.png"
 
 # Service logs
-docker compose logs --tail=100 <service> > /tmp/logs.txt
+docker compose logs --tail=100 <service> > "$EVIDENCE_DIR/logs.txt"
 ```
 
 ### 2. Run Verification Checks
 
+> **Planned, not shipped.** `verify-text.py`, `verify-vlm.py`, `verify-audio.py` and `bind-evidence.py` are not in this repo or in PMOVES.AI (checked at the migration commit), so a clean install cannot run this step. Treat these commands as the interface to build. The text check works today with `grep` on the collected log.
+
 ```bash
 # Text verification
-./scripts/verify-text.py --input /tmp/logs.txt --pattern "<expected>"
+./scripts/verify-text.py --input "$EVIDENCE_DIR/logs.txt" --pattern "<expected>"
 
 # VLM verification
-./scripts/verify-vlm.py --image /tmp/verify_screen.png --prompt "<visual check>"
+./scripts/verify-vlm.py --image "$EVIDENCE_DIR/screen.png" --prompt "<visual check>"
 
 # Audio verification
-./scripts/verify-audio.py --file /tmp/output.wav --expected-duration <seconds>
+./scripts/verify-audio.py --file "$EVIDENCE_DIR/output.wav" --expected-duration <seconds>
 ```
 
 ### 3. Bind Evidence to Task ID
@@ -66,8 +71,8 @@ docker compose logs --tail=100 <service> > /tmp/logs.txt
 # Create verification report
 ./scripts/bind-evidence.py \
   --run-id <task-id> \
-  --evidence-dir /tmp/verify_<timestamp>/ \
-  --report /tmp/verification_report.json
+  --evidence-dir "$EVIDENCE_DIR" \
+  --report "$EVIDENCE_DIR/verification_report.json"
 ```
 
 ## Verification Matrix

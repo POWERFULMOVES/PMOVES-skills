@@ -5,7 +5,7 @@ description: Merge a PMOVES.AI pull request into main through the guarded closeo
 
 # PMOVES PR merge
 
-Full reference: [`pmoves/docs/operations/MERGE_MECHANICS.md`](../../../pmoves/docs/operations/MERGE_MECHANICS.md).
+Full reference: [`pmoves/docs/operations/MERGE_MECHANICS.md`](https://github.com/POWERFULMOVES/PMOVES.AI/blob/main/pmoves/docs/operations/MERGE_MECHANICS.md) (in PMOVES.AI).
 
 ## Use the guarded target, not raw `gh`
 

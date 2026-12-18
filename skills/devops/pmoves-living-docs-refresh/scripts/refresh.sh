@@ -39,11 +39,12 @@ make_exit=$?
 echo "${make_out}"
 echo "---"
 
-# Extract candidate stale doc paths from the make output. The reconcile target
-# tends to print lines containing "STALE", "stale", or doc-relative paths.
+# Extract candidate stale doc paths from the make output. Any repo-relative
+# .md path counts: the registry also holds root and dot-folder docs
+# (CLAUDE.md, .claude/CATALOG.md) and names with a `$` in them.
 mapfile -t STALE_DOCS < <(
   echo "${make_out}" \
-    | grep -oE '(pmoves/)?docs/[A-Za-z0-9_./-]+\.md' \
+    | grep -oE '(\.?[A-Za-z0-9_$-]+/)*[A-Za-z0-9_.$-]+\.md' \
     | sort -u
 )
 

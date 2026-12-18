@@ -63,6 +63,8 @@ cgp:
 
 ### 1. Define CGP Parameters
 
+> **Planned, not shipped.** `cgp-generate.py` and `cgp-inject-metadata.py` are not in this repo or in PMOVES.AI (checked at the migration commit), so a clean install cannot run this step. The encoder that does exist is PMOVES.AI `pmoves/tools/chit_encode_hook.py` (`python3 pmoves/tools/chit_encode_hook.py --text "<content>" --pretty`, from the checkout root). Treat the commands below as the interface to build.
+
 ```bash
 # Generate CGP from prompt
 ./scripts/cgp-generate.py \

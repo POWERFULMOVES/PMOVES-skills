@@ -65,6 +65,8 @@ secrets:
 
 ### 3. Verification Report
 
+> **Planned, not shipped.** `verify-secrets-chit.py` is not in this repo or in PMOVES.AI (checked at the migration commit), so a clean install cannot run this step. Until it exists, review the manifest by hand against the Security Constraints below. Treat the command as the interface to build.
+
 Generate audit trail:
 
 ```bash

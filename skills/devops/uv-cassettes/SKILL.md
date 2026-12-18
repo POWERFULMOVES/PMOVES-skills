@@ -54,15 +54,31 @@ Dockerfile domain) and edit freely; the Dockerfile itself needs `dockerfile:hand
 
 ## Regenerating the lock
 
-After changing a direct dep, rebuild then freeze the built image (captures exact transitives):
+After changing a direct dep, resolve a new lock first. The Dockerfile installs with
+`--constraint requirements.lock`, so an old pin that conflicts with the new bound fails
+the build before a freeze could replace it:
 
 ```bash
-make -C pmoves build-svc SVC=<service>            # build only
-docker run --rm --entrypoint pip <image> freeze \
-  | grep -viE '^-e |pkg-resources' | sort > pmoves/services/<service>/requirements.lock
-make -C pmoves rebuild-svc SVC=<service>          # build + surgical recreate (env flows)
+SVC_DIR=pmoves/services/<service>
+uv pip compile "$SVC_DIR/requirements.txt" -o "$SVC_DIR/requirements.lock"   # new lock from the new bounds
+make -C pmoves build-svc SVC=<service>            # build with that lock
 ```
-Or, offline, `uv pip compile requirements.txt -o requirements.lock`. Commit the lock in the
+
+Optionally freeze the built image to capture exactly what landed. Write to a temporary
+file and replace the lock only when the freeze succeeds, so a failed `docker run` never
+leaves an empty lock:
+
+```bash
+set -o pipefail
+tmp=$(mktemp)
+if docker run --rm --entrypoint pip <image>:<tag> freeze \
+     | grep -viE '^-e |pkg-resources' | sort > "$tmp" && [ -s "$tmp" ]; then
+  mv "$tmp" "$SVC_DIR/requirements.lock"
+else
+  rm -f "$tmp"; echo "freeze failed; lock left unchanged" >&2
+fi
+make -C pmoves rebuild-svc SVC=<service>          # build + surgical recreate (env flows)
+``` Commit the lock in the
 SAME change as the dep bump — an unlocked bump is an un-cut cassette.
 
 ## Local tooling & one-off scripts — `uv run`
@@ -96,7 +112,9 @@ same everywhere.
 ```
 
 Lock it for true reproducibility: `uv lock --script agent.py` writes `agent.py.lock`; run with
-`uv run --locked --script agent.py` so sandbox == host == deploy. For a frozen drop, pin exact
+`uv run --locked --script agent.py` so sandbox == host == deploy. When the cassette travels,
+copy **both** `agent.py` and `agent.py.lock`, and run it with `--locked` on the other side;
+the `.py` alone resolves fresh versions there. For a frozen drop, pin exact
 `==` versions in the block. Add a dep with `uv add --script agent.py <pkg>` (edits the header).
 
 ## The TypeScript parallel (same discipline, other deck)

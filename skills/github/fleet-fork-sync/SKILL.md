@@ -21,6 +21,8 @@ Full reference: `pmoves/docs/operations/GITHUB_APP.md`. Memory: `reference_githu
 `SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
 Claude Code project install, `.agents/skills` for a skills CLI project install, or
 `~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+The audit script ships with the companion skill `pmoves-submodule-fleet`; install it too
+(`npx skills add POWERFULMOVES/PMOVES-skills --skill pmoves-submodule-fleet`).
 
 ```bash
 bash "$SKILLS_HOME/pmoves-submodule-fleet/scripts/fleet_audit.sh"   # gitlink vs fork-main
@@ -45,8 +47,10 @@ Merge fork sync PRs with a **merge commit** (`gh pr merge <n> --repo POWERFULMOV
 
 Promote each gitlink ONLY when it's a clean fast-forward:
 ```bash
+# the fork's tracked branch comes from .gitmodules (hardened for most, not all)
+branch=$(git config --file .gitmodules "submodule.<submodule-path>.branch" || echo main)
 cur=$(git ls-tree HEAD <submodule-path> | awk '{print $3}')
-new=$(gh api repos/POWERFULMOVES/<fork>/git/ref/heads/PMOVES.AI-Edition-Hardened --jq .object.sha)
+new=$(gh api "repos/POWERFULMOVES/<fork>/git/ref/heads/$branch" --jq .object.sha)
 gh api repos/POWERFULMOVES/<fork>/compare/$cur...$new --jq .status   # must be "ahead"; "diverged" = STOP
 git update-index --cacheinfo 160000,$new,<submodule-path>            # no submodule checkout needed
 ```
@@ -57,14 +61,16 @@ Commit as `chore(submodules): promote …` → PR (CI = submodule-smoke). Batch 
 The forks fork-sync can't auto-merge. Pattern (proven on Archon):
 ```bash
 find <dir> -delete 2>/dev/null   # NEVER rm -rf (guard); clean any prior clone
-git clone --filter=blob:none --no-tags -b PMOVES.AI-Edition-Hardened https://github.com/POWERFULMOVES/<fork>.git <dir>
+# the fork's tracked branch comes from .gitmodules (hardened for most, not all)
+branch=$(git config --file .gitmodules "submodule.<submodule-path>.branch" || echo main)
+git clone --filter=blob:none --no-tags -b "$branch" https://github.com/POWERFULMOVES/<fork>.git <dir>
 cd <dir> && git remote add upstream https://github.com/<upstream>.git
 git fetch --filter=blob:none --no-tags upstream <ACTIVE_BRANCH>   # check the upstream DEFAULT — e.g. Archon's is `dev`, not `main`
 git merge --no-ff --no-commit upstream/<ACTIVE_BRANCH>
 # resolve conflicts. Lockfiles (bun.lock/package-lock) → regenerate: `bun install` preserves CVE-bump overrides
 git add -A && git -c core.autocrlf=false commit --no-verify --no-edit -m "Merge upstream …"   # --no-verify: local husky eslint OOMs on big merges; CI lints
 git push origin HEAD:sync/upstream-<date>-merge   # fresh branch; FF, no force needed
-gh pr create --repo POWERFULMOVES/<fork> --base PMOVES.AI-Edition-Hardened --head sync/upstream-<date>-merge ...
+gh pr create --repo POWERFULMOVES/<fork> --base "$branch" --head sync/upstream-<date>-merge ...
 ```
 Gotchas that bite:
 - **Never chain `git commit` with `git push --force*`** — the classifier rejects the whole command, so the commit silently never runs. Commit alone, then push to a fresh branch (FF, no force).

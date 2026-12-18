@@ -37,6 +37,8 @@ declare -A SPECIAL_PATHS=(
   ["8123"]="/ping"              # ClickHouse
   ["7860"]="/gradio_api/info"   # Ultimate-TTS-Studio
   ["6333"]="/healthz"           # Qdrant (default /healthz)
+  ["3030"]="/health"            # TensorZero: / and /healthz return 404
+  ["8086"]="/"                  # Hi-RAG v2: /health and /healthz return 404
 )
 
 # Skip ports that have no HTTP interface or live behind auth/proxy.
@@ -80,7 +82,10 @@ for port in "${PORTS[@]}"; do
   url="http://127.0.0.1:${port}${path}"
 
   # Two-pass curl: capture HTTP code + elapsed seconds; convert to ms.
-  output="$(curl -sS --max-time 3 -o /dev/null -w '%{http_code} %{time_total}' "${url}" 2>/dev/null || echo '000 0')"
+  # curl still prints its write-out on failure, so decide on its exit status.
+  if ! output="$(curl -sS --max-time 3 -o /dev/null -w '%{http_code} %{time_total}' "${url}" 2>/dev/null)"; then
+    output="000 0"
+  fi
   http_code="${output% *}"
   time_total="${output#* }"
   # Convert seconds (float) to ms (int) without bc.

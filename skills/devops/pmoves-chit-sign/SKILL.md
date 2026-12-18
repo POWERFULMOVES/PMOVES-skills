@@ -60,7 +60,7 @@ hand-written row in any other shape is silently skipped by all of them.
    {
      "schema": "chit.signed.v1",
      "trail_id": "<agent>-<phase-slug>",
-     "signature": {"alg": "HMAC-SHA256", "kid": "chit-signing-v01", "hmac": "<from graphiti_signed_latest.json>"},
+     "signature": {"alg": "HMAC-SHA256", "kid": "<sig.kid from graphiti_signed_latest.json>", "hmac": "<sig.hmac from graphiti_signed_latest.json>"},
      "signed_at": "<iso8601>",
      "artifact": {"pr": <n|null>, "commit": "<sha>", "branch": "<branch>", "paths": ["..."]},
      "agent": "<agent_id>",

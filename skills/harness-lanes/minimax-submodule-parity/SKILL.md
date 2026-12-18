@@ -42,8 +42,10 @@ git submodule status
 git -C <submodule-path> branch --show-current
 
 # Compare against upstream
-git -C <submodule-path> fetch upstream
-git -C <submodule-path> log --oneline upstream/main..HEAD
+UPSTREAM_BRANCH=<upstream-default-branch>   # main for most; Archon's is dev
+git -C <submodule-path> fetch upstream "$UPSTREAM_BRANCH"
+# Both sides: "<" = only in the overlay, ">" = only upstream (missing here)
+git -C <submodule-path> log --oneline --left-right "HEAD...upstream/$UPSTREAM_BRANCH"
 ```
 
 ### 2. Validate Integration Contracts
@@ -56,6 +58,8 @@ make chit-contract-check
 ```
 
 ### 3. Generate Parity Report
+
+> **Planned, not shipped.** `submodule-parity-audit.py` is not in this repo or in PMOVES.AI (checked at the migration commit), so a clean install cannot run this step. Until it exists, use the two-sided log above per submodule, or `pmoves-submodule-fleet`'s `fleet_audit.sh` for gitlink drift.
 
 ```bash
 # Generate audit
