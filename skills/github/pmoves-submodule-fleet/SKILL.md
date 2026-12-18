@@ -69,8 +69,10 @@ Notes:
 After fork-sync PRs merge, promote each gitlink ONLY when it's a clean fast-forward:
 
 ```bash
-# the fork's tracked branch comes from .gitmodules (hardened for most, not all)
-branch=$(git config --file .gitmodules "submodule.<submodule-path>.branch" || echo main)
+# the fork's tracked branch comes from .gitmodules (hardened for most, not all);
+# the key uses the submodule's name, so look the name up by its path first
+name=$(git config --file .gitmodules --get-regexp '^submodule\..*\.path$' | awk -v p="<submodule-path>" '$2 == p { n = $1; sub(/^submodule\./, "", n); sub(/\.path$/, "", n); print n; exit }')
+branch=$(git config --file .gitmodules "submodule.${name}.branch" || echo main)
 cur=$(git ls-tree HEAD <submodule-path> | awk '{print $3}')
 new=$(gh api "repos/POWERFULMOVES/<fork>/git/ref/heads/$branch" --jq .object.sha)
 gh api repos/POWERFULMOVES/<fork>/compare/$cur...$new --jq .status   # must be "ahead"; "diverged" = STOP

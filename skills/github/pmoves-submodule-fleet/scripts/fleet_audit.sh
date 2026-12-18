@@ -89,7 +89,11 @@ while IFS= read -r line; do
   fi
 
   # Get tracked branch from .gitmodules
-  tracked_branch="$(git config --file "${REPO_ROOT}/.gitmodules" "submodule.${sm_path}.branch" 2>/dev/null || echo "main")"
+  # The key is submodule.<name>.branch, and a name can differ from its path:
+  # find the section whose .path is this checkout path first.
+  sm_cfg_name="$(git config --file "${REPO_ROOT}/.gitmodules" --get-regexp '^submodule\..*\.path$' 2>/dev/null \
+    | awk -v p="${sm_path}" '$2 == p { n = $1; sub(/^submodule\./, "", n); sub(/\.path$/, "", n); print n; exit }')"
+  tracked_branch="$(git config --file "${REPO_ROOT}/.gitmodules" "submodule.${sm_cfg_name:-$sm_path}.branch" 2>/dev/null || echo "main")"
 
   short_sha="${sha:0:7}"
   if [[ "${prefix}" == "-" ]]; then

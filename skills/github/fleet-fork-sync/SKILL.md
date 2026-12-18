@@ -47,8 +47,10 @@ Merge fork sync PRs with a **merge commit** (`gh pr merge <n> --repo POWERFULMOV
 
 Promote each gitlink ONLY when it's a clean fast-forward:
 ```bash
-# the fork's tracked branch comes from .gitmodules (hardened for most, not all)
-branch=$(git config --file .gitmodules "submodule.<submodule-path>.branch" || echo main)
+# the fork's tracked branch comes from .gitmodules (hardened for most, not all);
+# the key uses the submodule's name, so look the name up by its path first
+name=$(git config --file .gitmodules --get-regexp '^submodule\..*\.path$' | awk -v p="<submodule-path>" '$2 == p { n = $1; sub(/^submodule\./, "", n); sub(/\.path$/, "", n); print n; exit }')
+branch=$(git config --file .gitmodules "submodule.${name}.branch" || echo main)
 cur=$(git ls-tree HEAD <submodule-path> | awk '{print $3}')
 new=$(gh api "repos/POWERFULMOVES/<fork>/git/ref/heads/$branch" --jq .object.sha)
 gh api repos/POWERFULMOVES/<fork>/compare/$cur...$new --jq .status   # must be "ahead"; "diverged" = STOP
@@ -61,8 +63,10 @@ Commit as `chore(submodules): promote …` → PR (CI = submodule-smoke). Batch 
 The forks fork-sync can't auto-merge. Pattern (proven on Archon):
 ```bash
 find <dir> -delete 2>/dev/null   # NEVER rm -rf (guard); clean any prior clone
-# the fork's tracked branch comes from .gitmodules (hardened for most, not all)
-branch=$(git config --file .gitmodules "submodule.<submodule-path>.branch" || echo main)
+# the fork's tracked branch comes from .gitmodules (hardened for most, not all);
+# the key uses the submodule's name, so look the name up by its path first
+name=$(git config --file .gitmodules --get-regexp '^submodule\..*\.path$' | awk -v p="<submodule-path>" '$2 == p { n = $1; sub(/^submodule\./, "", n); sub(/\.path$/, "", n); print n; exit }')
+branch=$(git config --file .gitmodules "submodule.${name}.branch" || echo main)
 git clone --filter=blob:none --no-tags -b "$branch" https://github.com/POWERFULMOVES/<fork>.git <dir>
 cd <dir> && git remote add upstream https://github.com/<upstream>.git
 git fetch --filter=blob:none --no-tags upstream <ACTIVE_BRANCH>   # check the upstream DEFAULT — e.g. Archon's is `dev`, not `main`
