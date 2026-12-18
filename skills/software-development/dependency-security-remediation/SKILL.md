@@ -48,9 +48,12 @@ One manifest at a time; one clean jest launch at a time (duplicate pools corrupt
 Parallel/duplicate jest launches (two parents, 60+ workers) starve CPU and corrupt results. Stop only the duplicate run in **this** checkout, never by a host-wide pattern (`pkill -f processChild` also kills other projects' workers):
 
 ```bash
-# jest parents whose working directory is this repo
+# jest parents running anywhere inside this checkout (root or a manifest
+# subdirectory such as pmoves-nextjs); run from the checkout root
+root=$(git rev-parse --show-toplevel)
 for pid in $(pgrep -f 'node.*jest'); do
-  [ "$(readlink /proc/$pid/cwd)" = "$PWD" ] && echo "$pid"
+  cwd=$(readlink /proc/$pid/cwd)
+  case "$cwd/" in "$root"/*) echo "$pid $cwd" ;; esac
 done
 # stop one parent and its workers: kill the children first, then the parent
 kill -TERM $(pgrep -P <parent-pid>) <parent-pid>
