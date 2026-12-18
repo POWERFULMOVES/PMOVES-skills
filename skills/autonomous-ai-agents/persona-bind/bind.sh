@@ -33,6 +33,8 @@ log() { printf '%s\n' "$*" >&2; }
 _failopen() {
   log "persona:bind — WARN: $1 — falling back to BEATS_VOICE=$SUIT only (pipeline-derived params)."
   printf 'export BEATS_VOICE=%q\n' "$SUIT"
+  # Drop the previous persona's resolved params so the new suit can't inherit them.
+  printf 'unset BEATS_ENGINE BEATS_VOICE_ID BEATS_PROVIDER BEATS_BPM BEATS_RATE BEATS_EXPRESSIVITY BEATS_NODE\n'
   exit 0
 }
 
@@ -62,7 +64,10 @@ if not b.get("engine"):
     sys.exit(1)
 pros = b.get("prosody") or {}
 def emit(k, v):
-    if v is not None:
+    if v is None or v == "":
+        # Absent in this binding: clear any value a previous persona exported.
+        print(f'unset {k}')
+    else:
         # shlex.quote: the caller evals this output, so values must stay data.
         print(f'export {k}={shlex.quote(str(v))}')
 emit("BEATS_VOICE", suit)

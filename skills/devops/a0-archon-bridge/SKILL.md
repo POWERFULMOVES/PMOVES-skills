@@ -89,6 +89,10 @@ Work submission goes through REST conversation endpoints (see `make archon-nativ
 
 ## Validation one-liners
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
 # healthz: top-level status says "ok" even when the connector path 404s —
 # fail unless runtime.status is ok AND runtime.note carries no 404 marker
@@ -100,5 +104,5 @@ ok = b.get('status') == 'ok' and rt.get('status') == 'ok' and '404' not in rt.ge
 print(json.dumps({'status': b.get('status'), 'runtime': rt, 'verdict': 'HEALTHY' if ok else 'UNREACHABLE-CONNECTOR'}))
 sys.exit(0 if ok else 1)"
 python3 -c "import urllib.request,json; r=urllib.request.Request('http://localhost:8080/sessions',data=json.dumps({'message':'reply: OK'}).encode(),headers={'Content-Type':'application/json'}); print(json.load(urllib.request.urlopen(r,timeout=120)))"
-python3 .claude/skills/pmoves-nats-subject-audit/scripts/audit.py   # then re-check orphans against :9223
+python3 "$SKILLS_HOME/pmoves-nats-subject-audit/scripts/audit.py"   # then re-check orphans against :9223
 ```

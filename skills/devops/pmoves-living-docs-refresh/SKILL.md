@@ -18,8 +18,12 @@ Wraps the canonical `make -C pmoves docs-reconcile-check` target so a worker can
 
 ## How to run
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
-bash .claude/skills/pmoves-living-docs-refresh/scripts/refresh.sh
+bash "$SKILLS_HOME/pmoves-living-docs-refresh/scripts/refresh.sh"
 ```
 
 The script:

@@ -16,8 +16,12 @@ PMOVES.AI is a meta-repo with 58+ git submodules (`PMOVES-Archon`, `PMOVES-Agent
 
 ## How to run
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
-bash .claude/skills/pmoves-submodule-fleet/scripts/fleet_audit.sh
+bash "$SKILLS_HOME/pmoves-submodule-fleet/scripts/fleet_audit.sh"
 ```
 
 ## What the script does (updated 2026-08-05)

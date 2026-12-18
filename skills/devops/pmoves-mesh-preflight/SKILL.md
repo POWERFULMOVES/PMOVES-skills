@@ -16,8 +16,12 @@ Runs a catalog-driven health snapshot across all PMOVES.AI services declared in 
 
 ## How to invoke
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
-bash .claude/skills/pmoves-mesh-preflight/scripts/preflight.sh
+bash "$SKILLS_HOME/pmoves-mesh-preflight/scripts/preflight.sh"
 ```
 
 The script:

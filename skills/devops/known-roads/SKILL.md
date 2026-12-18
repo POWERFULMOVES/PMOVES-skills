@@ -21,7 +21,7 @@ Companion pieces, all already in the repo:
 |---|---|
 | `.claude/hooks/damage-control/known_roads.py` | the mechanism: domain predicates, reason provability, trail recording |
 | `.claude/hooks/damage-control/patterns.yaml` | the protected path classes |
-| `.claude/skills/known-roads/roads.py` | **this skill's query tool** — derives every answer from the two above |
+| `roads.py` (in this skill's folder) | **this skill's query tool** — derives every answer from the two above |
 | `.claude/agents/known-roads` agent | advisory navigator for a *specific* edit; never modifies the guard |
 | `.claude/PATTERNS.md` § Known Roads | the prose reference |
 
@@ -44,8 +44,12 @@ would put the protected set straight back into the bucket this skill empties.
 Run from the repo root. `CLAUDE_PROJECT_DIR` is honored; otherwise the tool walks
 up to the directory containing `.claude/hooks/damage-control`.
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
-SK=.claude/skills/known-roads/roads.py
+SK="$SKILLS_HOME/known-roads/roads.py"
 
 # 1. What classes of path are protected, and how many entries in each?
 python3 "$SK" protected

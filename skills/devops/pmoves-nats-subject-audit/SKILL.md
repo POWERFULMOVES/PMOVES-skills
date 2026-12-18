@@ -21,8 +21,12 @@ Compares NATS subjects **declared** in the canonical context docs against subjec
 
 ## How to run
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
-python3 .claude/skills/pmoves-nats-subject-audit/scripts/audit.py
+python3 "$SKILLS_HOME/pmoves-nats-subject-audit/scripts/audit.py"
 ```
 
 The script:

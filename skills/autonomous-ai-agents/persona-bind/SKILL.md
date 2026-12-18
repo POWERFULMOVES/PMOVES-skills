@@ -35,14 +35,18 @@ persona maps to specific BPM bias, speaking rate, temperature, and
 
 Resolve live from the gateway and apply to the current shell:
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
 # Resolve <suit> via /v1/voice/binding and export BEATS_VOICE + resolved params.
-eval "$(bash .claude/skills/persona-bind/bind.sh mr-clean)"
+eval "$(bash "$SKILLS_HOME/persona-bind/bind.sh" mr-clean)"
 #   optional 2nd arg = agent identity (default $PMOVES_AGENT_ID or 4090-claude):
-#   eval "$(bash .claude/skills/persona-bind/bind.sh dr-bean 4090-claude)"
+#   eval "$(bash "$SKILLS_HOME/persona-bind/bind.sh" dr-bean 4090-claude)"
 
 # Dry run (prints the exports + a summary on stderr, applies nothing):
-bash .claude/skills/persona-bind/bind.sh mr-clean
+bash "$SKILLS_HOME/persona-bind/bind.sh" mr-clean
 
 # Verify binding
 echo "Active persona: ${BEATS_VOICE:-default}  engine=${BEATS_ENGINE:-?} node=${BEATS_NODE:-configured}"

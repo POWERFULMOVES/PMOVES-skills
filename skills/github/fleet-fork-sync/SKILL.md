@@ -18,8 +18,12 @@ Full reference: `pmoves/docs/operations/GITHUB_APP.md`. Memory: `reference_githu
 
 ## Step 1 — audit drift (read-only)
 
+`SKILLS_HOME` is the folder that holds the installed skills: `.claude/skills` for a
+Claude Code project install, `.agents/skills` for a skills CLI project install, or
+`~/.agents/skills` for a global install. Run the commands from the PMOVES.AI checkout.
+
 ```bash
-bash .claude/skills/pmoves-submodule-fleet/scripts/fleet_audit.sh   # gitlink vs fork-main
+bash "$SKILLS_HOME/pmoves-submodule-fleet/scripts/fleet_audit.sh"   # gitlink vs fork-main
 gh workflow run fork-sync.yml --ref main -f dry_run=true -f max_forks=40  # fork vs upstream (Fork Drift Audit)
 ```
 Read the dry-run job log: `STALE`/`CRITICAL <fork>: N behind, M ahead`. `ahead` = PMOVES hardening a merge must preserve.
