@@ -34,9 +34,10 @@ This skill does **not** provide legal advice or act as an attorney. Final filing
 ## Required environment variables
 
 ```bash
-COURTLISTENER_API_TOKEN=       # Optional; enables US case-law tools
-E2B_API_KEY=                   # Required for zero-retention sandbox processing
-LLM_LOCAL_ENDPOINT=            # e.g. http://localhost:11434 or http://spark:11434
+# export, so the agent and its tools receive them
+export COURTLISTENER_API_TOKEN=   # Optional; enables US case-law tools
+export E2B_API_KEY=               # Required for zero-retention sandbox processing
+export LLM_LOCAL_ENDPOINT=        # e.g. http://localhost:11434 or http://spark:11434
 ```
 
 ## Optional environment variables

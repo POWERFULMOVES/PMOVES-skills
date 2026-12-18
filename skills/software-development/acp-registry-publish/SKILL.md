@@ -11,7 +11,8 @@ in the official registry — including the two failure modes we hit and fixed.
 ## Registry contract (what CI enforces)
 
 - Manifest = `<id>/agent.json` in the registry repo. Required: `id`, `name`,
-  `version`, `description`, `distribution`.
+  `version`, `description`, `license_url`, `distribution`
+  (`REQUIRED_FIELDS` in `build_registry.py`), plus an `<id>/icon.svg` beside it.
 - `distribution` types the CI accepts: **`binary` / `npx` / `uvx` ONLY**.
   - `binary` must ship darwin + linux + windows archives or CI rejects it.
   - For a Python agent, use **`uvx`**, and **publish to PyPI first**. The

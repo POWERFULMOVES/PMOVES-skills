@@ -21,7 +21,8 @@ Folder-triggered document processor that runs each job in a disposable E2B sandb
 - On detection, stages the file into a fresh E2B sandbox.
 - Runs the configured pipeline (OCR, extraction, summarization, classification, redaction, routing).
 - Writes a structured result to the configured output directory or notebook.
-- Destroys the sandbox when the job finishes; no document content survives.
+- Destroys the sandbox when the job finishes, so no copy of the document stays in the sandbox.
+- What can stay outside the sandbox: the original file in the watch directory (the monitor does not delete it), and the job manifest and results (extracted text, summaries, classifications) in the output directory or notebook, as below.
 
 ## Watch directories
 

@@ -71,7 +71,10 @@ node) and is bound by the room manifest's `helpdesk-intake` skill_binding.
      pick different rooms for the same visitor.
 
 4. PROPOSE + EMIT
-   - present top 1-3 candidates with rationale
+   - if no room is left after filtering, or every candidate's
+     intent_match is 0, do not auto-route: ask one clarifying question,
+     or tell the visitor no room fits yet, and emit nothing
+   - otherwise present top 1-3 candidates with rationale
    - on visitor accept (or auto-route after 30s of silence), emit
      helpdesk.intake.routed.v1 with the chosen room_id + deep-link +
      intent_match block
@@ -140,9 +143,11 @@ default `pmoves-helpdesk-steward` baseline). It uses the persona to:
   the ranked list, then proposes + accepts on behalf of the visitor
 - `pinokio-bridge-skill` (`pmoves/skills/pinokio-bridge-skill/SKILL.md`) —
   the helpdesk's ambient mesh-render handoff; when the visitor says
-  "render this", the helpdesk emits a `comfy.collab.prompt.v1` via
-  the pinokio bridge and the room's binding routes it to
-  creator-studio
+  "render this", the helpdesk publishes `comfy.collab.prompt.v1` on
+  NATS itself (step 5 HANDOFF; the event bus noted under Requires),
+  and the room's binding routes it to creator-studio. The bridge has
+  no publish route; it only launches and reports on the Pinokio apps
+  that do the render
 - `persona-bind` (`.claude/skills/persona-bind/SKILL.md`) — the
   FlOO$ voice suit for accessibility (Fordham elders); bound by the
   helpdesk room's `voice-suit-intake` binding

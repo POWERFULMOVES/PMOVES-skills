@@ -13,18 +13,36 @@ Strict 1:1 `user.tab()` press counting is brittle with composite widgets — Rad
 
 ```typescript
 const FOCUSABLE =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex], [contenteditable]:not([contenteditable="false"])';
+
+// jsdom reports tabIndex -1 for contenteditable elements, but browsers and
+// user-event Tab to them, so count them as tabindex 0 unless the author set -1.
+const tabIndexOf = (el: HTMLElement) =>
+  el.matches('[contenteditable]:not([contenteditable="false"])') && !el.hasAttribute('tabindex')
+    ? 0
+    : el.tabIndex;
+
+// Hidden by attribute, inert, or by CSS on the element or any ancestor
+// (e.g. Tailwind `data-[state=inactive]:hidden` sets display:none).
+const isHidden = (el: HTMLElement) => {
+  if (el.closest('[hidden], [inert]')) return true;
+  for (let node: HTMLElement | null = el; node; node = node.parentElement) {
+    const style = getComputedStyle(node);
+    if (style.display === 'none' || style.visibility === 'hidden') return true;
+  }
+  return false;
+};
 
 // Keyboard order, not DOM order: positive tabindex first (ascending, ties in
 // DOM order), then tabindex 0 in DOM order. Hidden, inert and tabindex=-1
 // elements are not stops. Tablists and panels with tabindex>=0 ARE stops.
 const tabbableOrder = (direction: 'forward' | 'back') => {
   const stops = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]'),
+    (el) => tabIndexOf(el) >= 0 && !isHidden(el),
   );
   const order = [
-    ...stops.filter((el) => el.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex),
-    ...stops.filter((el) => el.tabIndex === 0),
+    ...stops.filter((el) => tabIndexOf(el) > 0).sort((a, b) => tabIndexOf(a) - tabIndexOf(b)),
+    ...stops.filter((el) => tabIndexOf(el) === 0),
   ];
   return direction === 'back' ? order.reverse() : order;
 };
@@ -84,7 +102,7 @@ Never add a second positional object: `axe(el, {rules}, {options})` — jest-axe
 - Sliders don't respond to `user.keyboard()` — dispatch `fireEvent.keyDown(slider, { key: 'ArrowRight' })` and assert `onValueChange` calls
 - Horizontal sliders only step on Left/Right; Up/Down are vertical-slider keys
 - `TabsContent` renders with `tabIndex=0` (a real focus stop) — account for it in focus walks or disable
-- Inactive tab panels unmount by default. `forceMount` keeps them mounted and does NOT hide them (Radix Tabs 1.1.x leaves `hidden=false`), so their contents stay visible and focusable. If an inactive panel must not be seen or reached, hide it yourself, e.g. `className="data-[state=inactive]:hidden"` or `hidden={value !== active}`, and add a test that its button is not in `tabbableOrder()`
+- Inactive tab panels unmount by default. `forceMount` keeps them mounted and does NOT hide them (Radix Tabs 1.1.x leaves `hidden=false`), so their contents stay visible and focusable. If an inactive panel must not be seen or reached, hide it yourself and add a test that its button is not in `tabbableOrder()`. Prefer `hidden={value !== active}`: jsdom does not load Tailwind's stylesheet, so a class like `data-[state=inactive]:hidden` hides the panel in the browser but not in the test
 - Multiple renders of components containing `ModelExplanation` produce duplicate tablists — scope queries with `within(screen.getByRole('form'))` and recurse: `within(within(form).getByRole('tablist')).getByRole('tab', ...)`
 
 ## Test-fixture requirements

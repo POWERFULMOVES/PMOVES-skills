@@ -24,7 +24,7 @@ Brings n8n and Archon online as the primary workflow and agent orchestration lay
   - Legal document intake → attorney-review queue
   - Folder monitor trigger → E2B sandbox → result routing
 - Uses Archon as the agent orchestration layer that can spawn, review, and hand off tasks.
-- Exposes n8n public API for Hermes to invoke workflows.
+- Hermes manages workflows and reads executions through the n8n public API (workflow CRUD, activation, execution inspection and retry). The public API cannot start a run: Hermes starts a workflow by calling its Webhook trigger URL, which takes its own credential (set the Webhook node's Header Auth or Basic Auth; it is separate from `N8N_API_KEY`).
 
 ## Required environment variables
 
@@ -101,7 +101,7 @@ hermes cron create "0 8 * * *" "Run PMOVES daily briefing: check n8n/Archon heal
 
 ## Zero-retention note
 
-n8n stores workflow execution data in its SQLite/Postgres volume. Zero retention means n8n never saves the execution, so set the instance defaults to save nothing:
+n8n stores workflow execution data in its SQLite/Postgres volume. Zero retention means n8n never saves the execution, so set the instance defaults to save nothing. These settings do not cover a workflow that pauses at a Wait node: n8n must save that execution's state to resume it, so a workflow with a Wait node is never zero retention. Keep sensitive documents out of such workflows.
 
 ```bash
 EXECUTIONS_DATA_SAVE_ON_SUCCESS=none

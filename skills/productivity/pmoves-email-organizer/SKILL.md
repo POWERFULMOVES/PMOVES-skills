@@ -23,22 +23,23 @@ Organizes, triages, and reviews emails from Titanmail and Gmail accounts, with l
 ## Required environment variables
 
 ```bash
+# export, so the organizer's child processes receive them
 # Titanmail
-TITAN_IMAP_HOST=imap.titan.email
-TITAN_IMAP_PORT=993
-TITAN_EMAIL=user@domain.com
-TITAN_PASSWORD=app-specific-password
+export TITAN_IMAP_HOST=imap.titan.email
+export TITAN_IMAP_PORT=993
+export TITAN_EMAIL=user@domain.com
+export TITAN_PASSWORD=app-specific-password
 
 # Gmail
-GMAIL_IMAP_HOST=imap.gmail.com
-GMAIL_IMAP_PORT=993
-GMAIL_EMAIL=user@gmail.com
-GMAIL_PASSWORD=app-password
+export GMAIL_IMAP_HOST=imap.gmail.com
+export GMAIL_IMAP_PORT=993
+export GMAIL_EMAIL=user@gmail.com
+export GMAIL_PASSWORD=app-password
 
 # Output
-PMOVES_EMAIL_OUTPUT=D:/PMOVES.AI/email-archive
-PMOVES_EMAIL_NOTEBOOK_WORKSPACE=email-ops
-PMOVES_EMAIL_THREAD=review
+export PMOVES_EMAIL_OUTPUT=D:/PMOVES.AI/email-archive
+export PMOVES_EMAIL_NOTEBOOK_WORKSPACE=email-ops
+export PMOVES_EMAIL_THREAD=review
 ```
 
 ## What it does
@@ -80,9 +81,9 @@ Attachments are sent to the E2B zero-retention sandbox if the file type is PDF, 
 ## Command examples
 
 ```bash
-# Ingest today's Titanmail
-# run on the Z890 node (PMOVES-HERMES-Z890)
-himalaya --account titan list --folder INBOX | head -50
+# List the newest Titanmail envelopes (a listing, not ingestion)
+# run on the Z890 node (PMOVES-HERMES-Z890); Himalaya 1.x syntax
+himalaya envelope list --account titan --folder INBOX | head -50
 
 # Triage inbox with this skill
 /skill pmoves-email-organizer

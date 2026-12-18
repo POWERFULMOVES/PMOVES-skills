@@ -10,7 +10,7 @@ Sanctioned chain: **validate → resolve → run-dry → chit-packet → strict*
 ## Setup
 
 - `gh` CLI from GitHub releases (apt package is stale/missing): extract `bin/gh` from the tarball to `/usr/local/bin`
-- `gh auth login --with-token` with a PAT (fine-grained: Contents + Pull Requests read/write)
+- `gh auth login --with-token` with a PAT (fine-grained: Contents + Pull Requests read/write, plus Actions read so `gh run list` works on private repositories)
 
 ## Chain
 
@@ -18,7 +18,7 @@ Sanctioned chain: **validate → resolve → run-dry → chit-packet → strict*
 2. **Resolve**: fetch review threads through GraphQL `reviewThreads` so each thread carries its `PullRequestReviewThread` id (the REST `/pulls/{n}/comments` endpoint returns individual comments whose `node_id` cannot address a thread), classify per pr-monitor taxonomy (missed-signal / fix-pattern / wrong-suggestion / already-addressed), verify each against actual code/data before acting.
 3. **Run-dry**: fix verified issues locally in worktrees (`git worktree add .wt/<name> <branch>`; symlink `node_modules` from the main checkout), run the full suite, THEN push.
 4. **Chit-packet**: encode learnings as a CGP packet (`chit.cgp.v0.2`, one constellation node per chain stage).
-5. **Strict**: re-run the validate gate on the post-fix head, then merge in dependency order (stacked PRs first: #66 → #67) with a normal or auto merge (`gh pr merge <n> --squash --match-head-commit <verified-sha>` / `--auto`) once every required check is green and every review thread is resolved. `--match-head-commit` refuses the merge if someone pushed after validation; if the head moved, validate again. Do not pass `--admin` unconditionally: it bypasses required checks and reviews, so a push in step 3 that leaves CI pending or failing could merge. Use `--admin` only where the repository's documented policy pairs it with a fail-closed closeout preflight that pins the exact head and audits every check. Strict RED on remaining lanes' actionables is correct doctrine — the gate reports them; it is not yours to force green.
+5. **Strict**: re-run the validate gate on the post-fix head and compare it with the commit you tested in step 3. If they differ (someone pushed after your run), check out the new head and run the suite again before going on. Then, then merge in dependency order (stacked PRs first: #66 → #67) with a normal or auto merge (`gh pr merge <n> --squash --match-head-commit <verified-sha>` / `--auto`) once every required check is green and every review thread is resolved. `--match-head-commit` refuses the merge if someone pushed after validation; if the head moved, validate again. Do not pass `--admin` unconditionally: it bypasses required checks and reviews, so a push in step 3 that leaves CI pending or failing could merge. Use `--admin` only where the repository's documented policy pairs it with a fail-closed closeout preflight that pins the exact head and audits every check. Strict RED on remaining lanes' actionables is correct doctrine — the gate reports them; it is not yours to force green.
 
 ## Thread reply + resolve via GraphQL
 

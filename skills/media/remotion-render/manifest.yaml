@@ -50,8 +50,10 @@ service:
   url: "http://localhost:8107/render"
   method: POST
   timeout_ms: 120000
-  alternates:
-    - "http://localhost:8107/render/provenance"
+  # Not an alternate for the input above: POST /render/provenance takes a
+  # provenance document (title, summary, sections, weighted_terms,
+  # provenance_refs) and the output format as a ?format= query parameter.
+  # It ignores a2ui_spec and a body `format`.
 
 # Headless one-shot render (no running service required).
 # Use when the a2ui-renderer service is not up (cold node, CI, local check):

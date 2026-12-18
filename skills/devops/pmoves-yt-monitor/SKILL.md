@@ -24,9 +24,8 @@ Operates the existing `pmoves/config/channel_monitor.json` configuration to poll
 - Generates summary, tags, and key quotes.
 - Routes to:
   - `pmoves/datasets/personas/` style ingestion
-  - Hi-RAG v2 gateway
   - Notebook page `pages/yt-monitor/{channel_id}`
-  - NATS subject `media.transcript.ready.v1`
+  - Planned, not built yet (see Next implementation steps): Hi-RAG v2 gateway, and NATS subject `media.transcript.ready.v1`
 
 ## Configuration
 
