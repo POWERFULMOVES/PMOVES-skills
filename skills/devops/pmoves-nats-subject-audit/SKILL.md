@@ -40,7 +40,7 @@ The script:
    records a skip. `config=true` is required: without it `/jsz` omits `config.subjects`, so every
    declared subject reports as an orphan and real drift is invisible. `NATS_MONITOR_URL` overrides.
 3. Builds the live set from stream subjects and consumer filter subjects.
-4. Prints three sections; exits 0 always (informational; CI may wrap with `--strict` later).
+4. Prints three sections. Exit status: 0 after a comparison (informational; CI may wrap with `--strict` later), 2 when no subjects were declared and none are configured, 3 when the monitoring endpoint could not be reached.
 
 ## Output
 

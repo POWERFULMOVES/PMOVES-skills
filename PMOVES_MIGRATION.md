@@ -85,5 +85,7 @@ Copied unchanged from POWERFULMOVES/PMOVES.AI at `6b9e16e3811c7a02f3811f6bdac75b
 - `kilocode-multimodal` / `minimax-multimodal`
 - `kilocode-persona-grounding` / `minimax-persona-grounding`
 - `kilocode-secrets-chit` / `minimax-secrets-chit`
-- `kilocode-submodule-parity` / `minimax-submodule-parity`
+- `kilocode-overlay-parity` / `minimax-submodule-parity` (upstream overlay alignment)
+
+`kilocode-submodule-parity` is not part of a pair: it audits KiloCode's configuration parity with Claude Code and Codex, a different job.
 - `kilocode-wave-collapse` / `minimax-wave-collapse`
