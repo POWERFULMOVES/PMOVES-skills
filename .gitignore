@@ -51,3 +51,5 @@ package-lock.json
 bin/_chunks/
 bin/cli-wrapper.mjs
 bin/cli.d.mts
+__pycache__/
+*.pyc
