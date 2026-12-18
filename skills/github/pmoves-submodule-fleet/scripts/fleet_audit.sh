@@ -93,7 +93,10 @@ while IFS= read -r line; do
 
   short_sha="${sha:0:7}"
   if [[ "${prefix}" == "-" ]]; then
-    short_sha="uninit"
+    # No checkout: git -C on the empty directory would report the PARENT
+    # repo's refs and changes, so there is nothing to measure here.
+    printf "%-45.45s | %-12s | %-9s | %-6s | %-25s\n" "${sm_path}" "uninit" "-" "-" "${tracked_branch}"
+    continue
   fi
 
   # Compute commits behind using the TRACKED branch (NOT origin/main blindly)
