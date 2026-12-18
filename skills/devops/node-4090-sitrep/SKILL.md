@@ -77,8 +77,10 @@ The sitrep produces an audit block suitable for pasting into `AGNOTE4482PHI.t1.m
 ```bash
 # NATS + git only — fastest
 # One derivation, one place — both halves of the endpoint vary per node.
-NATS_URL=$(bash .claude/scripts/nats-endpoint.sh)
-curl -sf "$NATS_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_URL)" || echo "NATS: DOWN ($NATS_URL)"
+# Keep the monitoring endpoint apart from NATS_URL, which NATS clients read as
+# their nats:// connection URL.
+NATS_MONITOR_URL=$(bash .claude/scripts/nats-endpoint.sh)
+curl -sf "$NATS_MONITOR_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_MONITOR_URL)" || echo "NATS: DOWN ($NATS_MONITOR_URL)"
 git log --oneline -1
 git worktree list | wc -l
 ```

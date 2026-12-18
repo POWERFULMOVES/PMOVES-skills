@@ -127,8 +127,10 @@ Fastest triage: NATS + git + GPU + TTS hub only.
 # One derivation, one place. `8222` is the CONTAINER-side port; the host half
 # AND the port vary per node (compose default 9223, Z890 8222, and
 # NATS_MONITORING_BIND can move the host off loopback). See nats-endpoint.sh.
-NATS_URL=$(bash .claude/scripts/nats-endpoint.sh)
-curl -sf "$NATS_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_URL)" || echo "NATS: DOWN ($NATS_URL)"
+# Keep the monitoring endpoint apart from NATS_URL, which NATS clients read as
+# their nats:// connection URL.
+NATS_MONITOR_URL=$(bash .claude/scripts/nats-endpoint.sh)
+curl -sf "$NATS_MONITOR_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_MONITOR_URL)" || echo "NATS: DOWN ($NATS_MONITOR_URL)"
 # UTS has no fixed port (see the full sitrep); first native UTS on 7860-7869 wins.
 UTS_FOUND=""; for p in ${UTS_PORT:-} 7860 7861 7862 7863 7864 7865 7866 7867 7868 7869; do curl -sf -m 2 "http://localhost:${p}/gradio_api/info" 2>/dev/null | grep -q handle_load_indextts2 && [ -z "$(docker ps -q --filter "publish=${p}" 2>/dev/null)" ] && { UTS_FOUND=$p; break; }; done
 [ -n "$UTS_FOUND" ] && echo "TTS UP (:$UTS_FOUND)" || echo "TTS DOWN (7860-7869)"
