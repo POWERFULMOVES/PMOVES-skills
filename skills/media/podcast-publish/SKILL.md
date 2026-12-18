@@ -1,6 +1,6 @@
 ---
 name: podcast-publish
-description: Publish podcast episodes: combine TTS audio segments, generate RSS feed entry, upload to MinIO
+description: "Publish podcast episodes: combine TTS audio segments, generate RSS feed entry, upload to MinIO"
 ---
 
 # podcast-publish
