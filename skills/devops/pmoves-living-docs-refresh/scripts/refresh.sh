@@ -3,7 +3,26 @@
 set -u
 set -o pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
+# Resolve the PMOVES.AI checkout to inspect, independent of where this skill
+# is installed: $PMOVES_ROOT, then $CLAUDE_PROJECT_DIR, then the nearest
+# parent of the working directory holding the marker, then the old
+# install-relative path (project-local .claude/skills installs).
+_pmoves_root() {
+  local marker="$1" d
+  for d in "${PMOVES_ROOT:-}" "${CLAUDE_PROJECT_DIR:-}"; do
+    if [[ -n "${d}" && -e "${d}/${marker}" ]]; then (cd "${d}" && pwd); return; fi
+  done
+  d="${PWD}"
+  while :; do
+    if [[ -e "${d}/${marker}" ]]; then printf '%s\n' "${d}"; return; fi
+    [[ "${d}" == "/" ]] && break
+    d="$(dirname "${d}")"
+  done
+  d="$(cd "$(dirname "$0")/../../../.." && pwd)"
+  if [[ -e "${d}/${marker}" ]]; then printf '%s\n' "${d}"; return; fi
+  printf '%s\n' "${PWD}"
+}
+REPO_ROOT="$(_pmoves_root pmoves/Makefile)"
 REGISTRY="${REPO_ROOT}/pmoves/configs/living_docs_registry.yaml"
 MAKE_DIR="${REPO_ROOT}/pmoves"
 
@@ -13,7 +32,8 @@ if [[ ! -d "${MAKE_DIR}" ]]; then
 fi
 
 # Capture make output (don't fail this script just because docs are stale — surface it).
-make_out="$(make -C "${MAKE_DIR}" docs-reconcile-check 2>&1 || true)"
+# set -e is off here, so a failing make does not abort; $? keeps its real status.
+make_out="$(make -C "${MAKE_DIR}" docs-reconcile-check 2>&1)"
 make_exit=$?
 
 echo "${make_out}"

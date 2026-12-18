@@ -32,7 +32,7 @@ log() { printf '%s\n' "$*" >&2; }
 # Fail-open bind: BEATS_VOICE alone; the prosodic pipeline supplies params.
 _failopen() {
   log "persona:bind — WARN: $1 — falling back to BEATS_VOICE=$SUIT only (pipeline-derived params)."
-  printf 'export BEATS_VOICE=%s\n' "$SUIT"
+  printf 'export BEATS_VOICE=%q\n' "$SUIT"
   exit 0
 }
 
@@ -51,7 +51,7 @@ resp="$(curl -sS --max-time 10 "${auth[@]}" "$url" 2>/dev/null || true)"
 # Response body passes via env, NOT source interpolation, and the heredoc
 # terminator is quoted: a hostile/odd resolver response cannot become code.
 RESP="$resp" python3 - "$SUIT" <<'PY' 2>/dev/null || _failopen "could not parse binding response"
-import json, os, sys
+import json, os, shlex, sys
 suit = sys.argv[1]
 raw = os.environ.get("RESP", "")
 try:
@@ -63,7 +63,8 @@ if not b.get("engine"):
 pros = b.get("prosody") or {}
 def emit(k, v):
     if v is not None:
-        print(f'export {k}={v}')
+        # shlex.quote: the caller evals this output, so values must stay data.
+        print(f'export {k}={shlex.quote(str(v))}')
 emit("BEATS_VOICE", suit)
 emit("BEATS_ENGINE", b.get("engine"))
 emit("BEATS_VOICE_ID", b.get("voice_id"))

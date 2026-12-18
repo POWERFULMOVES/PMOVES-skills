@@ -17,7 +17,29 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+
+
+def _repo_root(marker: str = ".claude/context") -> Path:
+    """Resolve the PMOVES.AI checkout independent of the skill's install path.
+
+    $PMOVES_ROOT, then $CLAUDE_PROJECT_DIR, then the nearest parent of the
+    working directory holding the marker, then the old install-relative path.
+    """
+    for env in ("PMOVES_ROOT", "CLAUDE_PROJECT_DIR"):
+        val = os.environ.get(env)
+        if val and (Path(val) / marker).exists():
+            return Path(val).resolve()
+    cwd = Path.cwd().resolve()
+    for parent in (cwd, *cwd.parents):
+        if (parent / marker).exists():
+            return parent
+    here = Path(__file__).resolve()
+    if len(here.parents) > 4 and (here.parents[4] / marker).exists():
+        return here.parents[4]
+    return cwd
+
+
+REPO_ROOT = _repo_root()
 CONTEXT_DIR = REPO_ROOT / ".claude" / "context"
 DOC_FILES = [
     CONTEXT_DIR / "nats-subjects.md",
@@ -117,17 +139,30 @@ def fetch_live() -> set[str]:
     return live
 
 
+def _subject_regex(subject: str) -> str:
+    """NATS subject -> regex: `*` is one token, `>` is one or more tokens."""
+    parts = []
+    for tok in subject.split("."):
+        if tok == "*":
+            parts.append(r"[^.]+")
+        elif tok == ">":
+            parts.append(r".+")
+        else:
+            parts.append(re.escape(tok))
+    return r"\.".join(parts)
+
+
 def is_match(declared: str, live: str) -> bool:
-    """Account for wildcards on either side: `archon.mint.*.v1` matches `archon.mint.agent.v1`."""
+    """Account for wildcards on either side: `archon.mint.*.v1` matches `archon.mint.agent.v1`,
+    and `foo.>` matches `foo.bar.baz`."""
     if declared == live:
         return True
     if "*" not in declared and "*" not in live and ">" not in declared and ">" not in live:
         return False
-    pat = re.escape(declared).replace(r"\*", r"[^.]+").replace(r"\>", r".+")
-    return re.fullmatch(pat, live) is not None or re.fullmatch(
-        re.escape(live).replace(r"\*", r"[^.]+").replace(r"\>", r".+"),
-        declared,
-    ) is not None
+    return (
+        re.fullmatch(_subject_regex(declared), live) is not None
+        or re.fullmatch(_subject_regex(live), declared) is not None
+    )
 
 
 def main() -> int:

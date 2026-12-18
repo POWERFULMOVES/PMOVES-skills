@@ -4,7 +4,26 @@
 set -u
 set -o pipefail
 
-REPO_ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
+# Resolve the PMOVES.AI checkout to inspect, independent of where this skill
+# is installed: $PMOVES_ROOT, then $CLAUDE_PROJECT_DIR, then the nearest
+# parent of the working directory holding the marker, then the old
+# install-relative path (project-local .claude/skills installs).
+_pmoves_root() {
+  local marker="$1" d
+  for d in "${PMOVES_ROOT:-}" "${CLAUDE_PROJECT_DIR:-}"; do
+    if [[ -n "${d}" && -e "${d}/${marker}" ]]; then (cd "${d}" && pwd); return; fi
+  done
+  d="${PWD}"
+  while :; do
+    if [[ -e "${d}/${marker}" ]]; then printf '%s\n' "${d}"; return; fi
+    [[ "${d}" == "/" ]] && break
+    d="$(dirname "${d}")"
+  done
+  d="$(cd "$(dirname "$0")/../../../.." && pwd)"
+  if [[ -e "${d}/${marker}" ]]; then printf '%s\n' "${d}"; return; fi
+  printf '%s\n' "${PWD}"
+}
+REPO_ROOT="$(_pmoves_root .claude/CATALOG.md)"
 CATALOG="${REPO_ROOT}/.claude/CATALOG.md"
 
 if [[ ! -f "${CATALOG}" ]]; then
