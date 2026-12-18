@@ -16,14 +16,21 @@ Starts the Shift Crew voice pipeline in reactive push mode. Subscribes to
 
 ## Pre-flight
 
+Run from the root of a PMOVES.AI checkout: the helper script and the
+`pmoves.tools` modules below live there, not in this skill.
+
 ```bash
 # One derivation, one place. `8222` is the CONTAINER-side port; the host half
 # AND the port vary per node (compose default 9223, Z890 8222, and
 # NATS_MONITORING_BIND can move the host off loopback). See nats-endpoint.sh.
 # Keep the monitoring endpoint apart from NATS_URL, which NATS clients read as
 # their nats:// connection URL.
-NATS_MONITOR_URL=$(bash .claude/scripts/nats-endpoint.sh)
-curl -sf "$NATS_MONITOR_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_MONITOR_URL)" || echo "NATS: DOWN ($NATS_MONITOR_URL)"
+if [ -f .claude/scripts/nats-endpoint.sh ]; then
+  NATS_MONITOR_URL=$(bash .claude/scripts/nats-endpoint.sh)
+  curl -sf -m 5 "$NATS_MONITOR_URL/healthz" >/dev/null 2>&1 && echo "NATS: OK ($NATS_MONITOR_URL)" || echo "NATS: DOWN ($NATS_MONITOR_URL)"
+else
+  echo "NATS: UNKNOWN (nats-endpoint.sh missing: not a PMOVES.AI checkout root)"
+fi
 
 # Check beats_to_voice.py is available
 ls pmoves/tools/beats_to_voice.py || echo "MISSING"

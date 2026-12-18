@@ -60,8 +60,9 @@ the build before a freeze could replace it:
 
 ```bash
 SVC_DIR=pmoves/services/<service>
-uv pip compile "$SVC_DIR/requirements.txt" -o "$SVC_DIR/requirements.lock"   # new lock from the new bounds
-make -C pmoves build-svc SVC=<service>            # build with that lock
+# `&&`: if the compile fails (no local uv, bad bound), do not build on the old lock.
+uv pip compile "$SVC_DIR/requirements.txt" -o "$SVC_DIR/requirements.lock" \
+  && make -C pmoves build-svc SVC=<service>      # build with that new lock
 ```
 
 Optionally freeze the built image to capture exactly what landed. Write to a temporary

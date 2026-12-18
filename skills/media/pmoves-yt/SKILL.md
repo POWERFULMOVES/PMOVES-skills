@@ -30,9 +30,18 @@ docker exec pmoves-pmoves-yt-1 sh -c \
      --print "%(title)s|%(id)s|%(url)s" "<playlist-url>" | head -25'
 ```
 
-A YouTube playlist is oldest-last, so the **head is newest**. `wc -l` for the
-count; `head` for latest, `tail` for the originals. `%(upload_date)s` is `NA`
-in flat mode — resolve real dates per video with `/yt/info` on the ids kept.
+Playlist order is whatever the playlist owner set, not upload order, so `head`
+is not reliably the newest. Use the flat list for the count (`wc -l`) and the ids.
+`%(upload_date)s` is `NA` in flat mode, so to pick the newest, resolve dates and
+sort by them (slower: one lookup per video):
+
+```bash
+docker exec pmoves-pmoves-yt-1 sh -c \
+  'yt-dlp --no-warnings --print "%(upload_date)s|%(title)s|%(id)s" "<playlist-url>"' \
+  | sort -r | head -10   # newest first, by upload date
+```
+
+For a single video, `/yt/info` below also returns its date.
 
 ## Reading one video
 

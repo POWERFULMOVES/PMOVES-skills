@@ -24,6 +24,9 @@ CGP v0.2 packet, publish to NATS, optionally synthesize via Flute Gateway.
 
 ## Run — Single Utterance
 
+Run from the root of a PMOVES.AI checkout: the `pmoves.tools` modules below
+live there, not in this skill.
+
 ```bash
 # Encode at clause boundary (BPM=90)
 uv run python -m pmoves.tools.beats_to_voice from-bpm \

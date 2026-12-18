@@ -19,8 +19,10 @@ implementation, trail is signed on completion.
 ```bash
 # Create brief for a new feature
 BRIEF_NAME="add-nats-health-check"
-cat > ".kilo/command/${BRIEF_NAME}.md" << EOF
-# ${BRIEF_NAME}
+# Quoted delimiter: the Markdown backticks below stay text, not command substitution.
+# The heading line is written first, so it is the only place the name is expanded.
+printf '# %s\n' "$BRIEF_NAME" > ".kilo/command/${BRIEF_NAME}.md"
+cat >> ".kilo/command/${BRIEF_NAME}.md" << 'EOF'
 
 ## Arguments
 

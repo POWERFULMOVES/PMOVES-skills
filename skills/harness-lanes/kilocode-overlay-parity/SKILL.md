@@ -43,6 +43,11 @@ git submodule status
 git -C <submodule-path> branch --show-current
 
 # Compare against upstream
+# A fresh submodule clone has only `origin`. Add `upstream` from the fork registry if missing:
+UPSTREAM=$(jq -r --arg f "<fork-name>" '.forks[$f].upstream // empty' pmoves/config/fork_registry.json)   # owner/repo
+[ -n "$UPSTREAM" ] || { echo "no upstream for <fork-name> in fork_registry.json (first-party?)" >&2; exit 1; }
+git -C <submodule-path> remote get-url upstream >/dev/null 2>&1 \
+  || git -C <submodule-path> remote add upstream "https://github.com/$UPSTREAM.git"
 UPSTREAM_BRANCH=<upstream-default-branch>   # main for most; Archon's is dev
 git -C <submodule-path> fetch upstream "$UPSTREAM_BRANCH"
 # Both sides: "<" = only in the overlay, ">" = only upstream (missing here)

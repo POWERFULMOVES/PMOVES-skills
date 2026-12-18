@@ -23,9 +23,19 @@ summaries back, and cross-reference vault notes with PMOVES repo state.
    - Enable it → copy the API key to `.env.local` as `OBSIDIAN_API_KEY`
    - Default port: 27123
 
-3. **Verify MCP is connected**:
+3. **Check the REST API** (load the key into this shell first; writing it to
+   `.env.local` does not set it here, and this reads only that one line):
    ```bash
+   export OBSIDIAN_API_KEY="$(grep -m1 '^OBSIDIAN_API_KEY=' .env.local | cut -d= -f2-)"
    curl -sf -H "Authorization: Bearer ${OBSIDIAN_API_KEY}" http://localhost:27123/vault/ | head -20
+   ```
+   This proves the plugin answers. It does not prove your agent can reach the vault.
+
+4. **Register the MCP server and verify it separately** (Claude Code example;
+   other harnesses register `mcp-obsidian` in their own MCP config):
+   ```bash
+   claude mcp add obsidian -e OBSIDIAN_API_KEY="$OBSIDIAN_API_KEY" -- uvx mcp-obsidian
+   claude mcp get obsidian    # expect a connected status; in a session, /mcp lists its tools
    ```
 
 ## Operations

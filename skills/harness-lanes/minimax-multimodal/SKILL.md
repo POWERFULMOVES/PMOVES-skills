@@ -44,7 +44,7 @@ EVIDENCE_DIR=$(mktemp -d /tmp/verify_XXXXXX)
 grim -o <output> "$EVIDENCE_DIR/screen.png"
 
 # Video frame extraction
-ffmpeg -i <video> -vf "select=eq(n\,30)" -vsync 0 "$EVIDENCE_DIR/frame.png"
+ffmpeg -i <video> -frames:v 1 "$EVIDENCE_DIR/frame.png"   # first frame = playback start (t=0)
 
 # Service logs
 docker compose logs --tail=100 <service> > "$EVIDENCE_DIR/logs.txt"

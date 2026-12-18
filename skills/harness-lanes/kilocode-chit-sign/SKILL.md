@@ -77,6 +77,14 @@ make -C pmoves sign-trail SUMMARY="<one-line summary>" AGENT="kilocode" PHASE="<
 
 ### Step 3: Release Claim
 
+File the release row through the register tool. Never hand-edit the register:
+
+```bash
+make -C pmoves register-release OWNER='KILOCODE-GLM' BRANCH=<branch> ARGS='--scope-file=<file>'   # cite PR/commit/run evidence in the scope file
+```
+
+The scope file carries the release text:
+
 ```
 <ISO-8601> RELEASE `KILOCODE-GLM` scope: <description>.
   branch: `<name>`. pr_numbers: [#<n>].

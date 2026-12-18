@@ -9,6 +9,7 @@ Exit codes:
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -84,8 +85,9 @@ def _monitor_urls() -> list[str]:
 
 NATS_MONITOR_URL = _monitor_urls()[0]
 
-# Subject pattern: lowercase, at least two dot-separated segments, alphanumeric + underscore.
-SUBJECT_RE = re.compile(r"`([a-z][a-z0-9_]*(?:\.[a-z0-9_*>]+)+)`")
+# Subject pattern: lowercase, at least two dot-separated segments; tokens may hold
+# letters, digits, underscores and inner hyphens (`skills.pipeline.model-benchmark-viz.v1`).
+SUBJECT_RE = re.compile(r"`([a-z][a-z0-9_-]*(?:\.[a-z0-9_*>-]+)+)`")
 
 
 def parse_declared() -> set[str]:
@@ -113,7 +115,10 @@ def fetch_live() -> set[str] | None:
             with urllib.request.urlopen(url, timeout=5) as resp:
                 data = json.loads(resp.read().decode("utf-8"))
             break
-        except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        # OSError covers connection-level failures that urlopen does not wrap in
+        # URLError (http.client.RemoteDisconnected, ConnectionResetError on read),
+        # so the loop still tries the next endpoint and the exit 3 path is reached.
+        except (urllib.error.URLError, http.client.HTTPException, OSError, json.JSONDecodeError) as exc:
             errors.append(f"{url}: {exc}")
     if data is None:
         # Name every endpoint tried. The previous message named one URL, which
