@@ -45,4 +45,16 @@ One manifest at a time; one clean jest launch at a time (duplicate pools corrupt
 
 ## Single-run discipline
 
-Parallel/duplicate jest launches (two parents, 60+ workers) starve CPU and corrupt results. Kill with `pkill -9 -f processChild` + `node.*jest`, verify `remaining: 0`, then launch exactly one run per suite set.
+Parallel/duplicate jest launches (two parents, 60+ workers) starve CPU and corrupt results. Stop only the duplicate run in **this** checkout, never by a host-wide pattern (`pkill -f processChild` also kills other projects' workers):
+
+```bash
+# jest parents whose working directory is this repo
+for pid in $(pgrep -f 'node.*jest'); do
+  [ "$(readlink /proc/$pid/cwd)" = "$PWD" ] && echo "$pid"
+done
+# stop one parent and its workers: kill the children first, then the parent
+kill -TERM $(pgrep -P <parent-pid>) <parent-pid>
+pgrep -P <parent-pid>   # expect no output
+```
+
+Then launch exactly one run per suite set.

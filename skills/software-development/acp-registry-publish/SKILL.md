@@ -14,18 +14,27 @@ in the official registry — including the two failure modes we hit and fixed.
   `version`, `description`, `distribution`.
 - `distribution` types the CI accepts: **`binary` / `npx` / `uvx` ONLY**.
   - `binary` must ship darwin + linux + windows archives or CI rejects it.
-  - For a Python agent, use **`uvx`**. A git URL is a valid `package` value
-    (`git+https://github.com/OWNER/REPO.git`) — PyPI publication is NOT required
-    (trade-off: registry hourly auto-update tracks PyPI/npm/releases only, so a
-    git-distribution entry updates via manual PRs).
+  - For a Python agent, use **`uvx`**, and **publish to PyPI first**. The
+    registry build looks up every `uvx` package at
+    `https://pypi.org/pypi/<package>/json` (`build_registry.py`), so a
+    `git+https://...` value is not a PyPI project and the submission fails.
+    A git URL is fine for local testing with `uvx --from git+https://...`, never
+    in the registry manifest.
   - **`stdio` is NOT a distribution type** — a manifest using it fails the
     registry schema. (We found a bundled adapter manifest using `stdio`; the fix
     was a uvx manifest pointing at the packaged console script.)
-- CI verifies agents "return valid `authMethods` in the ACP handshake":
-  - Advertise an env-var authMethod when a secret is set (e.g. `env_var`
-    `agent-zero-api-key` iff `AGENT_ZERO_API_KEY` present); validate the bearer
-    on `authenticate`; without the key return `authMethods=[]` (permissive local
-    editor use, backwards compatible).
+- CI verifies agents "return valid `authMethods` in the ACP handshake", and
+  accepts only the **`agent`** and **`terminal`** types (`AUTHENTICATION.md`;
+  `client.py` drops anything else, and an entry with no `type` counts as `agent`):
+  - The `verify-auth` job starts the agent with **no secrets**: its child env is
+    `AGENT_ENV_PASSTHROUGH`, which does not include `AGENT_ZERO_API_KEY`. An
+    agent that returns `authMethods=[]` without the key fails with
+    "No authMethods in response".
+  - So advertise an `agent` (or `terminal`) method on **every** handshake, key
+    set or not, e.g. `{"id": "agent-zero-api-key", "name": "Agent Zero API key"}`
+    with no `type`, or `"type": "agent"`. Never `"type": "env_var"`: it is
+    filtered out.
+  - Keep the bearer check on `authenticate` when `AGENT_ZERO_API_KEY` is set.
 
 ## A0 plugin manifest rules (official docs)
 
@@ -45,15 +54,20 @@ From the A0 plugin implementation contract (`a0-create-plugin` reference):
 ## PMOVES proven steps
 
 1. Package the adapter: `pyproject.toml` + console script entrypoint
-   (`acp_adapter.py`), proven with
+   (`acp_adapter.py`), smoke-tested with
    `uvx --from git+https://github.com/OWNER/REPO.git@branch <script> --version`.
-2. Author the registry manifest (`uvx` distribution, repository + MIT license,
-   optional authors). Validated draft:
+2. Publish the package to PyPI (required for a `uvx` registry entry; it also
+   lets the registry's hourly auto-update track new versions).
+3. Author the registry manifest (`uvx` distribution with the PyPI package name,
+   repository + MIT license, optional authors). Draft:
    `plans/ACP_REGISTRY_MANIFEST_DRAFT_2026-10-07.md` in PMOVES.AI.
-3. Fork POWERFULMOVES/PMOVES-registry, add `pmoves-agent-zero/agent.json`, PR
-   per its CONTRIBUTING.md. CI runs the authMethods handshake — satisfied by
-   the env-var contract above.
-4. Optional later: PyPI publish so the registry's hourly auto-update tracks it.
+4. Dry run on the fork: add `pmoves-agent-zero/agent.json` in a branch of
+   POWERFULMOVES/PMOVES-registry and let its CI (build + `verify-auth`) pass.
+   The fork is `agentclientprotocol/registry`'s fork; a PR there publishes
+   nothing to the official registry.
+5. Submit upstream: open the PR against `agentclientprotocol/registry` per its
+   CONTRIBUTING.md. That PR, once merged, is what lists the agent at
+   agentclientprotocol.com.
 
 ## Gotchas we hit
 

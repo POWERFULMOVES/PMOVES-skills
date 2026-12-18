@@ -243,7 +243,9 @@ curl -s http://127.0.0.1:8130/healthz
 # in the bridge service's environment. Rotate via:
 #   - Regenerate the token in the bridge service config
 #   - Update PMOVES_BRIDGE_TOKEN in the secret store
-#   - Restart the bridge service (no client action needed)
+#   - Restart the bridge service
+#   - Reload PMOVES_BRIDGE_TOKEN in every running client (or restart it):
+#     a client keeps the old value in its environment and gets 401 until it does
 ```
 
 ## Companion to P7 + pterm

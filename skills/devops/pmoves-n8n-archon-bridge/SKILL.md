@@ -73,7 +73,8 @@ make -C pmoves up-n8n
 make -C pmoves up-archon
 
 # Verify n8n API
-curl -u "$N8N_BASIC_AUTH_USER:$N8N_BASIC_AUTH_PASSWORD" \
+# The public API takes an API key (n8n Settings > n8n API), not basic auth
+curl -H "X-N8N-API-KEY: $N8N_API_KEY" \
   http://localhost:5678/api/v1/workflows
 ```
 
@@ -95,12 +96,23 @@ Archon is used as the agent-graph orchestrator:
 ## Cron job
 
 ```bash
-hermes cron create "0 8 * * *" --prompt "Run PMOVES daily briefing: check n8n/Archon health, summarize email and YouTube monitor output, and post the briefing to the configured messaging channel." --skills pmoves-n8n-archon-bridge,pmoves-email-organizer,pmoves-yt-monitor
+hermes cron create "0 8 * * *" "Run PMOVES daily briefing: check n8n/Archon health, summarize email and YouTube monitor output, and post the briefing to the configured messaging channel." --skill pmoves-n8n-archon-bridge --skill pmoves-email-organizer --skill pmoves-yt-monitor
 ```
 
 ## Zero-retention note
 
-n8n stores workflow execution data in its SQLite/Postgres volume. For zero-retention operation, configure n8n execution retention (`N8N_EXECUTIONS_DATA_MAX_AGE`) or use E2B sandbox nodes for sensitive document steps.
+n8n stores workflow execution data in its SQLite/Postgres volume. For zero-retention operation, stop saving executions and prune anything left:
+
+```bash
+EXECUTIONS_DATA_SAVE_ON_SUCCESS=none
+EXECUTIONS_DATA_SAVE_ON_ERROR=none
+EXECUTIONS_DATA_SAVE_ON_PROGRESS=false
+EXECUTIONS_DATA_SAVE_MANUAL_EXECUTIONS=false
+EXECUTIONS_DATA_PRUNE=true
+EXECUTIONS_DATA_MAX_AGE=1   # hours
+```
+
+Or run sensitive document steps in E2B sandbox nodes.
 
 ## Next implementation steps
 

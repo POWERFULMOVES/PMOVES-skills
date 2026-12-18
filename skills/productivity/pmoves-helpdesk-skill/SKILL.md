@@ -65,15 +65,10 @@ node) and is bound by the room manifest's `helpdesk-intake` skill_binding.
    - filter rooms whose hardware_requirements are satisfied by the
      visitor's node profile (or, if the visitor is anonymous, the
      default z890 infra-coordinator node)
-   - score = (intent_match * 0.5) + (persona_affinity * 0.3) +
-            (capability_coverage * 0.2)
-     - intent_match: % of visitor intents that map to a room capability
-     - persona_affinity: +bonus if the room is in the visitor's
-       invite_list (access.invite_list from room manifest), +bonus
-       if room_purpose matches the visitor's persona_role
-       (resident -> community/intake, creator -> studio, etc.)
-     - capability_coverage: % of room capabilities that are 'active'
-       (not 'planned')
+   - score with the room-suggest ranker's formula (room-suggest-skill,
+     step 3 RANK CANDIDATES). Do not keep a second formula here: the
+     helpdesk hands its visitor to that ranker, and two formulas would
+     pick different rooms for the same visitor.
 
 4. PROPOSE + EMIT
    - present top 1-3 candidates with rationale

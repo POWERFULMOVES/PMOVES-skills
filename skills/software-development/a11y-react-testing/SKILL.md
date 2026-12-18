@@ -12,12 +12,20 @@ Battle-tested patterns from repairing 82 suite tests across a Next.js + Radix + 
 Strict 1:1 `user.tab()` press counting is brittle with composite widgets — Radix Tabs renders a `tablist` container with `tabindex=0` AND roving-tabindex triggers, so exact press positions shift. Verify **ordered reachability without wrapping**: snapshot the tabbable elements once, then bound traversal at the next expected stop's position in that snapshot. A fixed press budget (e.g. "up to 6 tabs") can wrap around a short page, letting an out-of-order sequence (`A, C, B`) satisfy expectations `A, B, C`.
 
 ```typescript
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
+
+// Keyboard order, not DOM order: positive tabindex first (ascending, ties in
+// DOM order), then tabindex 0 in DOM order. Hidden, inert and tabindex=-1
+// elements are not stops. Tablists and panels with tabindex>=0 ARE stops.
 const tabbableOrder = (direction: 'forward' | 'back') => {
-  const order = Array.from(
-    document.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    ),
-  ).filter((el) => !['tablist', 'tabpanel'].includes(el.getAttribute('role') ?? ''));
+  const stops = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (el) => el.tabIndex >= 0 && !el.closest('[hidden], [inert]'),
+  );
+  const order = [
+    ...stops.filter((el) => el.tabIndex > 0).sort((a, b) => a.tabIndex - b.tabIndex),
+    ...stops.filter((el) => el.tabIndex === 0),
+  ];
   return direction === 'back' ? order.reverse() : order;
 };
 
@@ -25,16 +33,15 @@ const advance = async (expected: HTMLElement, direction: 'forward' | 'back') => 
   if (document.activeElement === expected) return true; // pass may start on its target
   const order = tabbableOrder(direction);
   const target = order.indexOf(expected);
-  if (target < 0) return false;
-  let cursor = order.indexOf(document.activeElement as HTMLElement);
-  if (cursor >= target) return false; // already past the target — do not wrap
-  const start = document.activeElement;
-  while (cursor < target || cursor < 0) {
+  if (target < 0) return false; // the target can never take Tab focus
+  let cursor = order.indexOf(document.activeElement as HTMLElement); // -1 = body or a non-stop
+  if (cursor >= target) return false; // already past the target: do not wrap
+  // Hard bound: one lap of the page. An unreachable target fails instead of spinning.
+  for (let press = 0; press <= order.length; press++) {
     await user.tab({ shift: direction === 'back' });
     if (document.activeElement === expected) return true;
-    if (document.activeElement === start) return false; // wrapped around the page
     const next = order.indexOf(document.activeElement as HTMLElement);
-    if (next >= target) return false; // passed the target
+    if (next < 0 || next <= cursor || next >= target) return false; // left the order, wrapped, or passed it
     cursor = next;
   }
   return false;
@@ -42,7 +49,7 @@ const advance = async (expected: HTMLElement, direction: 'forward' | 'back') => 
 ```
 
 Composite-widget rules (WAI-ARIA):
-- `tablist` containers and `tabpanel` surfaces delegate focus — exclude from candidates (`querySelectorAll` filter on role)
+- A `tablist` or `tabpanel` with `tabindex>=0` is a real focus stop (Radix gives `TabsContent` `tabIndex=0`), so keep it in the order; otherwise the walk cannot find its start or target
 - Tab triggers legally hold focus via roving tabindex — accept a tab trigger holding focus at any step, but keep the expected stops ordered and never wrap past the document end
 - A pass may START with focus on its target (e.g. reverse pass begins where forward ended) — check before pressing
 
@@ -77,7 +84,7 @@ Never add a second positional object: `axe(el, {rules}, {options})` — jest-axe
 - Sliders don't respond to `user.keyboard()` — dispatch `fireEvent.keyDown(slider, { key: 'ArrowRight' })` and assert `onValueChange` calls
 - Horizontal sliders only step on Left/Right; Up/Down are vertical-slider keys
 - `TabsContent` renders with `tabIndex=0` (a real focus stop) — account for it in focus walks or disable
-- Inactive tab panels unmount by default; `forceMount` keeps them in DOM but `hidden` — queries still find them, focus walk skips them correctly
+- Inactive tab panels unmount by default. `forceMount` keeps them mounted and does NOT hide them (Radix Tabs 1.1.x leaves `hidden=false`), so their contents stay visible and focusable. If an inactive panel must not be seen or reached, hide it yourself, e.g. `className="data-[state=inactive]:hidden"` or `hidden={value !== active}`, and add a test that its button is not in `tabbableOrder()`
 - Multiple renders of components containing `ModelExplanation` produce duplicate tablists — scope queries with `within(screen.getByRole('form'))` and recurse: `within(within(form).getByRole('tablist')).getByRole('tab', ...)`
 
 ## Test-fixture requirements

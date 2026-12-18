@@ -81,7 +81,8 @@ Attachments are sent to the E2B zero-retention sandbox if the file type is PDF, 
 
 ```bash
 # Ingest today's Titanmail
-PMOVES-HERMES-Z890 himalaya --account titan list --folder INBOX | head -50
+# run on the Z890 node (PMOVES-HERMES-Z890)
+himalaya --account titan list --folder INBOX | head -50
 
 # Triage inbox with this skill
 /skill pmoves-email-organizer
@@ -113,7 +114,7 @@ Not allowed autonomously:
 ## Cron job
 
 ```bash
-hermes cron create "0 9,21 * * *" --prompt "Run PMOVES email organizer: triage Titanmail and Gmail inboxes, classify legal/finance/operations, draft replies for review, and route legal attachments to the zero-retention folder monitor pipeline." --skills pmoves-email-organizer,pmoves-folder-monitor,pmoves-legal-assist
+hermes cron create "0 9,21 * * *" "Run PMOVES email organizer: triage Titanmail and Gmail inboxes, classify legal/finance/operations, draft replies for review, and route legal attachments to the zero-retention folder monitor pipeline." --skill pmoves-email-organizer --skill pmoves-folder-monitor --skill pmoves-legal-assist
 ```
 
 ## Next implementation steps

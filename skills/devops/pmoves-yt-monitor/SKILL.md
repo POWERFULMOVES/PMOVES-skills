@@ -78,7 +78,7 @@ python pmoves/tools/channel_monitor.py --config pmoves/config/channel_monitor.js
 ## Cron job
 
 ```bash
-hermes cron create "0 * * * *" --prompt "Run the PMOVES YouTube/SoundCloud channel monitor using pmoves/config/channel_monitor.json. Extract transcripts, summarize, and route results to Hi-RAG and the notebook workspace." --skills pmoves-yt-monitor
+hermes cron create "0 * * * *" "Run the PMOVES YouTube/SoundCloud channel monitor using pmoves/config/channel_monitor.json. Extract transcripts, summarize, and route results to Hi-RAG and the notebook workspace." --skill pmoves-yt-monitor
 ```
 
 ## Zero-retention note

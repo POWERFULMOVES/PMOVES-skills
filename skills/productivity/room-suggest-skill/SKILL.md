@@ -68,8 +68,10 @@ to render it.
      - skip if access.visibility == 'private' and visitor not in
        access.invite_list
      - skip if hardware_requirements.gpu == true and the visitor's
-       node doesn't satisfy it (or the optional hardware pin
-       doesn't match)
+       node doesn't satisfy it
+     - skip if the optional hardware pin is set and the room doesn't
+       match it (gpu, min_vram_mb, node_roles); this applies to every
+       room, CPU-only rooms included
      - compute score = (intent_match * 0.4) + (persona_affinity * 0.3) +
                        (capability_coverage * 0.2) + (recency_bonus * 0.1)
        - intent_match: % of visitor intents that map to a room capability

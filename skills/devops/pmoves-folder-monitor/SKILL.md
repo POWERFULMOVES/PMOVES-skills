@@ -28,10 +28,11 @@ Folder-triggered document processor that runs each job in a disposable E2B sandb
 Configure in the environment:
 
 ```bash
-PMOVES_WATCH_DIRS="D:/PMOVES.AI/legal-inbox;D:/PMOVES.AI/research-inbox;D:/PMOVES.AI/ops-inbox"
-PMOVES_WATCH_EXTENSIONS="pdf,docx,doc,txt,eml,msg,md,jpg,png"
-PMOVES_WATCH_OUTPUT="D:/PMOVES.AI/folder-monitor-out"
-PMOVES_WATCH_RETENTION=0
+# export, so the folder_monitor.py child process receives them
+export PMOVES_WATCH_DIRS="D:/PMOVES.AI/legal-inbox;D:/PMOVES.AI/research-inbox;D:/PMOVES.AI/ops-inbox"
+export PMOVES_WATCH_EXTENSIONS="pdf,docx,doc,txt,eml,msg,md,jpg,png"
+export PMOVES_WATCH_OUTPUT="D:/PMOVES.AI/folder-monitor-out"
+export PMOVES_WATCH_RETENTION=0
 ```
 
 Retention is always 0 for E2B sandbox jobs; the output directory may retain job manifests and results for audit.
@@ -65,10 +66,10 @@ Receipt/invoice pipeline: extract amounts, dates, vendors, route to Firefly III.
 ## Required environment variables
 
 ```bash
-E2B_API_KEY=                       # E2B API key
-E2B_TEMPLATE=                      # Optional E2B template ID with pmoves tools preinstalled
-PMOVES_E2B_TIMEOUT=300             # Seconds per job
-PMOVES_WATCH_OUTPUT=               # Host path for results
+export E2B_API_KEY=                # E2B API key
+export E2B_TEMPLATE=               # Optional E2B template ID with pmoves tools preinstalled
+export PMOVES_E2B_TIMEOUT=300      # Seconds per job
+export PMOVES_WATCH_OUTPUT=        # Host path for results
 ```
 
 ## Running locally
@@ -81,7 +82,7 @@ python pmoves/tools/folder_monitor.py --scan-once
 python pmoves/tools/folder_monitor.py --watch
 
 # Cron job (recommended for production)
-hermes cron create "*/10 * * * *" --prompt "Run pmoves folder-monitor scan for D:/PMOVES.AI/legal-inbox and route legal documents through the e2b zero-retention pipeline." --skills pmoves-folder-monitor,pmoves-legal-assist
+hermes cron create "*/10 * * * *" "Run pmoves folder-monitor scan for D:/PMOVES.AI/legal-inbox and route legal documents through the e2b zero-retention pipeline." --skill pmoves-folder-monitor --skill pmoves-legal-assist
 ```
 
 ## Notebook writeback
