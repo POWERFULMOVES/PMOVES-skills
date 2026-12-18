@@ -141,8 +141,9 @@ make -C pmoves pr-closeout-audit PR=<N> EXPECTED_HEAD=<full-sha>
 
 ## Draining a queue
 
-The train is serial: every merge stales every other PR. Repeat 2→6 per PR, one at
-a time, re-reading `HEAD` after each `update-branch`.
+The train is serial: every merge stales every other PR. For each PR, set
+`N=<next PR number>` first, then repeat 2→6, one at a time, re-reading `HEAD`
+after each `update-branch`.
 
 Do **not** script several merges unattended — the permission classifier refuses
 it, correctly, as a chain of irreversible actions with no supervision.

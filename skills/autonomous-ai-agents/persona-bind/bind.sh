@@ -33,6 +33,7 @@ log() { printf '%s\n' "$*" >&2; }
 _failopen() {
   log "persona:bind — WARN: $1 — falling back to BEATS_VOICE=$SUIT only (pipeline-derived params)."
   printf 'export BEATS_VOICE=%q\n' "$SUIT"
+  printf 'export BEATS_AGENT_ID=%q\n' "$AGENT_ID"
   # Drop the previous persona's resolved params so the new suit can't inherit them.
   printf 'unset BEATS_ENGINE BEATS_VOICE_ID BEATS_PROVIDER BEATS_BPM BEATS_RATE BEATS_EXPRESSIVITY BEATS_NODE\n'
   exit 0
@@ -54,9 +55,10 @@ resp="$(curl -sS --max-time 10 "${auth[@]}" "$url" 2>/dev/null || true)"
 # terminator is quoted: a hostile/odd resolver response cannot become code.
 # stderr is left visible: it carries the binding summary below. stdout holds
 # only the export/unset lines, so it stays safe for eval.
-RESP="$resp" python3 - "$SUIT" <<'PY' || _failopen "could not parse binding response"
+RESP="$resp" python3 - "$SUIT" "$AGENT_ID" <<'PY' || _failopen "could not parse binding response"
 import json, os, shlex, sys
 suit = sys.argv[1]
+agent_id = sys.argv[2]
 raw = os.environ.get("RESP", "")
 try:
     b = json.loads(raw)
@@ -73,6 +75,7 @@ def emit(k, v):
         # shlex.quote: the caller evals this output, so values must stay data.
         print(f'export {k}={shlex.quote(str(v))}')
 emit("BEATS_VOICE", suit)
+emit("BEATS_AGENT_ID", agent_id)
 emit("BEATS_ENGINE", b.get("engine"))
 emit("BEATS_VOICE_ID", b.get("voice_id"))
 emit("BEATS_PROVIDER", b.get("provider"))

@@ -30,6 +30,8 @@ Key shapes (live-verified):
 - `pause`/`token_status` require `context_id` (400 otherwise)
 - **MCP arg filter (v2.11-hardened `5c280a9`+)**: `filter_declared_args` drops schema-undeclared argument keys at the client boundary and logs `dropping undeclared args for '<tool>': ...` — tool calls must stick to the declared `input_schema.properties`; extras are stripped with an orange log, not rejected
 
+**Transport.** Both surfaces speak plain HTTP. Off loopback, the connector carries `X-API-KEY` and the wrapper carries task content, so send cross-host calls only over an encrypted path: the Tailscale tailnet (WireGuard) or an HTTPS reverse proxy that terminates TLS in front of the service, including any proxy-to-service hop that leaves the host. Never call these ports across an untrusted network in the clear.
+
 ## 2. Agent Zero — PMOVES wrapper (compose :8080)
 
 The hardened public face; use from other services/hosts:
@@ -82,7 +84,7 @@ Work submission goes through REST conversation endpoints (see `make archon-nativ
 
 ## Gotchas
 
-- NATS monitoring: host port is **9223** (container 8222) — the audit script defaults to 8222 and reports everything as orphan
+- NATS monitoring: host port is **9223** (container 8222). The audit script tries `$NATS_MONITORING_PORT` (default 9223) first, then 8222. If neither answers it exits 3 and prints no orphan list, so any orphans it does print came from a live endpoint and are real
 - NATS connect string lives in env.shared (`NATS_PASSWORD`), not exported on the host shell
 - TensorZero gateway :3030 has no auth (network-local posture) — probes prove routing, never credentials
 - A0 inner runtime registers handlers under the `/api/` prefix; fork docs (connectivity.md) show unprefixed names — trust the probe, file the doc bug
@@ -107,5 +109,5 @@ python3 -c "import urllib.request,json; r=urllib.request.Request('http://localho
 # SKILLS_HOME: the folder skills are installed in (project: ./.agents/skills,
 # global: ~/.agents/skills). Defaults to the project install.
 SKILLS_HOME="${SKILLS_HOME:-.agents/skills}"
-python3 "$SKILLS_HOME/pmoves-nats-subject-audit/scripts/audit.py"   # then re-check orphans against :9223
+python3 "$SKILLS_HOME/pmoves-nats-subject-audit/scripts/audit.py"   # exit 3 = monitoring unreachable (no comparison ran); exit 0 = orphans listed are real
 ```

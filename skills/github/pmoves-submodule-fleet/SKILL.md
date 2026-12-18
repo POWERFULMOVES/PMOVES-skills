@@ -29,7 +29,7 @@ bash "$SKILLS_HOME/pmoves-submodule-fleet/scripts/fleet_audit.sh"
 1. Runs `git submodule status` (**top-level only, NOT `--recursive`**) — recursive hangs on 60+ nested submodules
 2. Reads `pmoves/config/fork_registry.json` to identify `sync=false` forks and skips them
 3. For each submodule: reads `.gitmodules` tracked branch, compares HEAD against it using **local refs only** (no `git fetch` — that hangs)
-4. Prints: path, HEAD SHA, behind count, dirty flag, tracked branch name
+4. Prints: path, HEAD SHA, pin (`moved` = checkout differs from the commit the parent pins), behind count, dirty flag, tracked branch name
 5. **Always exits 0** — informational
 
 ## For upstream drift (fork vs upstream)
@@ -49,13 +49,13 @@ The fork-sync workflow uses the PMOVES GitHub App token and handles the `.gitmod
 ## Output
 
 ```
-path                                           | HEAD         | behind    | dirty | tracked-branch
------------------------------------------------+--------------+-----------+-------+-------------------------
-PMOVES-Agent-Zero                              | 70e5953      | 0         | n     | PMOVES.AI-Edition-Hardened
-PMOVES-Archon                                  | 3d6e9b3      | 0         | y     | PMOVES.AI-Edition-Hardened
-PMOVES-A2UI                                    | 2bac549      | 487       | y     | PMOVES.AI-Edition-Hardened
-PMOVES-BoTZ                                    | e1d81eb      | 40        | y     | PMOVES.AI-Edition-Hardened
-PMOVES-ClawZ                                   | skip         | skip      | skip  | sync=false
+path                                           | HEAD         | pin    | behind    | dirty | tracked-branch
+-----------------------------------------------+--------------+--------+-----------+-------+-------------------------
+PMOVES-Agent-Zero                              | 70e5953      | ok     | 0         | n     | PMOVES.AI-Edition-Hardened
+PMOVES-Archon                                  | 3d6e9b3      | moved  | 0         | y     | PMOVES.AI-Edition-Hardened
+PMOVES-A2UI                                    | 2bac549      | ok     | 487       | y     | PMOVES.AI-Edition-Hardened
+PMOVES-BoTZ                                    | e1d81eb      | ok     | 40        | y     | PMOVES.AI-Edition-Hardened
+PMOVES-ClawZ                                   | 9f2c1a0      | ok     | skip      | -     | sync=false
 ...
 
 Notes:
@@ -75,7 +75,9 @@ name=$(git config --file .gitmodules --get-regexp '^submodule\..*\.path$' | awk 
 branch=$(git config --file .gitmodules "submodule.${name}.branch" || echo main)
 cur=$(git ls-tree HEAD <submodule-path> | awk '{print $3}')
 new=$(gh api "repos/POWERFULMOVES/<fork>/git/ref/heads/$branch" --jq .object.sha)
-gh api repos/POWERFULMOVES/<fork>/compare/$cur...$new --jq .status   # must be "ahead"; "diverged" = STOP
+status=$(gh api "repos/POWERFULMOVES/<fork>/compare/$cur...$new" --jq .status) \
+  || { echo "compare failed: not promoting" >&2; exit 1; }
+[ "$status" = "ahead" ] || { echo "status=$status (need ahead): not promoting" >&2; exit 1; }
 git update-index --cacheinfo 160000,$new,<submodule-path>
 ```
 

@@ -111,7 +111,7 @@ agent_signature (advisory unsigned-local): `ACK::<reviewing-agent>::<lane-key>-R
 ```bash
 # GitHub blocks self-approval for same-account PRs; COMMENTED carries the same
 # substantive feedback without the GraphQL constraint.
-gh pr review <PR-number> --comment --body "$(cat review.md)"
+gh pr review <PR-number> --repo POWERFULMOVES/PMOVES.AI --comment --body "$(cat review.md)"
 ```
 
 ### 5. Sign AGNOTE REVIEW row

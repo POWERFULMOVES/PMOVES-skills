@@ -74,14 +74,19 @@ Expected behavior:
 
 ### Multi-User Support (Alice/Bob Pattern)
 
-```yaml
-# In hermes-agent.room.control.json
-multi_user:
-  enabled: true
-  user_isolation:
-    skills: per_user
-    memory: per_user
-    sandbox: per_user
+In `hermes-agent.room.control.json`:
+
+```json
+{
+  "multi_user": {
+    "enabled": true,
+    "user_isolation": {
+      "skills": "per_user",
+      "memory": "per_user",
+      "sandbox": "per_user"
+    }
+  }
+}
 ```
 
 Each user gets their own:
@@ -133,7 +138,7 @@ Allowed: GitHub API calls for PR review/merge.
 
 ```bash
 # Cron job for automated PR triage
-hermes cron create --name pr-triage --schedule "0 9 * * *"   --command "hermes chat -q 'Review all open PRs in pmoves-ai/core and post summaries to #dev-channel'"
+hermes cron create "0 9 * * *" "Review all open PRs in pmoves-ai/core and post summaries to #dev-channel" --name "pr-triage"
 ```
 
 ## Atomic Commits & Targeted PRs

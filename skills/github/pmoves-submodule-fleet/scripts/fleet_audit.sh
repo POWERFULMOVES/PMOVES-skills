@@ -65,13 +65,21 @@ if [[ -z "${status_out}" ]]; then
   exit 0
 fi
 
-printf "%-45s | %-12s | %-9s | %-6s | %-25s\n" "path" "HEAD" "behind" "dirty" "tracked-branch"
-printf -- "---------------------------------------------+--------------+-----------+--------+-------------------------\n"
+printf "%-45s | %-12s | %-6s | %-9s | %-6s | %-25s\n" "path" "HEAD" "pin" "behind" "dirty" "tracked-branch"
+printf -- "---------------------------------------------+--------------+--------+-----------+--------+-------------------------\n"
 
 while IFS= read -r line; do
   [[ -z "${line}" ]] && continue
   prefix="${line:0:1}"
   rest="${line:1}"
+  # Gitlink drift: `+` means the checkout is not the commit the parent pins.
+  # Shown on its own, since a checkout that is up to date can hide a stale pin.
+  case "${prefix}" in
+    "+") pin="moved" ;;
+    "U") pin="confl" ;;
+    "-") pin="-" ;;
+    *)   pin="ok" ;;
+  esac
   sha="$(echo "${rest}" | awk '{print $1}')"
   sm_path="$(echo "${rest}" | awk '{print $2}')"
 
@@ -83,7 +91,7 @@ while IFS= read -r line; do
   if [[ -n "$SYNC_FALSE" ]]; then
     sm_name="$(basename "$sm_path")"
     if [[ " $SYNC_FALSE " == *" ${sm_name} "* || " $SYNC_FALSE " == *" ${sm_path} "* ]]; then
-      printf "%-45.45s | %-12s | %-9s | %-6s | %-25s\n" "${sm_path}" "${sha:0:7}" "skip" "-" "sync=false"
+      printf "%-45.45s | %-12s | %-6s | %-9s | %-6s | %-25s\n" "${sm_path}" "${sha:0:7}" "${pin}" "skip" "-" "sync=false"
       continue
     fi
   fi
@@ -99,7 +107,7 @@ while IFS= read -r line; do
   if [[ "${prefix}" == "-" ]]; then
     # No checkout: git -C on the empty directory would report the PARENT
     # repo's refs and changes, so there is nothing to measure here.
-    printf "%-45.45s | %-12s | %-9s | %-6s | %-25s\n" "${sm_path}" "uninit" "-" "-" "${tracked_branch}"
+    printf "%-45.45s | %-12s | %-6s | %-9s | %-6s | %-25s\n" "${sm_path}" "uninit" "${pin}" "-" "-" "${tracked_branch}"
     continue
   fi
 
@@ -121,13 +129,14 @@ while IFS= read -r line; do
     dirty="n"
   fi
 
-  printf "%-45.45s | %-12s | %-9s | %-6s | %-25s\n" "${sm_path}" "${short_sha}" "${behind}" "${dirty}" "${tracked_branch}"
+  printf "%-45.45s | %-12s | %-6s | %-9s | %-6s | %-25s\n" "${sm_path}" "${short_sha}" "${pin}" "${behind}" "${dirty}" "${tracked_branch}"
 done <<< "${status_out}"
 
 echo ""
 echo "Notes:"
 echo "  - Top-level only (NOT recursive). Use fork-sync.yml for upstream audit."
 echo "  - 'skip' = fork_registry.json marks this fork sync=false"
+echo "  - pin 'moved' = the checkout is not the commit the parent pins (gitlink drift)"
 echo "  - 'behind' uses local refs only (no network fetch). Run fork-sync for fresh data."
 echo "  - For full sync: gh workflow run fork-sync.yml --ref main -f dry_run=true -f max_forks=40"
 echo ""

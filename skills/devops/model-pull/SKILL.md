@@ -34,9 +34,14 @@ permissive class and must be license-checked against the policy before a product
 | `pmoves/gemma4-e4b` | `gemma4:e4b` | `google/gemma-4-E4B-it` | apache-2.0 | dgx-spark, 5090, 4090 |
 | `pmoves/gemma4-31b` | `gemma4:31b` | `google/gemma-4-31B-it` | apache-2.0 | dgx-spark only |
 | `pmoves/qwen3-coder-30b` | n/a | `Qwen/Qwen3-Coder-30B-A3B-Instruct` | apache-2.0 | dgx-spark, 5090 |
-| `pmoves/hermes-v4-8b` | `hermes3:8b` | `NousResearch/Hermes-3-Llama-3.1-8B` | ⚠ verify (Llama 3.1 Community) | dgx-spark, 5090, 4090, rdna4 |
-| `pmoves/hermes-v4-70b` | `hermes3:70b` | `NousResearch/Hermes-3-Llama-3.1-70B` | ⚠ verify (Llama 3.1 Community) | dgx-spark only |
-| `pmoves/nemo-omni-vl` | n/a | `nvidia/NVLM-D-72B` | ⚠ verify (NVIDIA — may be CC-BY-NC) | dgx-spark only |
+| `pmoves/hermes-v4-8b` (serves **Hermes 3** today) | `hermes3:8b` | `NousResearch/Hermes-3-Llama-3.1-8B` | ⚠ verify (Llama 3.1 Community) | dgx-spark, 5090, 4090, rdna4 |
+| `pmoves/hermes-v4-70b` (serves **Hermes 3** today) | `hermes3:70b` | `NousResearch/Hermes-3-Llama-3.1-70B` | ⚠ verify (Llama 3.1 Community) | dgx-spark only |
+| `pmoves/nemo-omni-vl` (serves **NVLM-D** today) | n/a | `nvidia/NVLM-D-72B` | ⚠ verify (NVIDIA — may be CC-BY-NC) | dgx-spark only |
+
+The `hermes-v4-*` and `nemo-omni-vl` Flare IDs are stable names that other
+PMOVES config refers to. The weights behind them are **Hermes 3** and
+**NVLM-D-72B**, not Hermes 4 or a NeMo Omni model. Swap the HuggingFace ID
+here once a verified replacement is chosen; until then, expect Hermes 3 and NVLM-D.
 
 Unsloth variants (GGUF, optimized for local inference):
 - `unsloth/Hermes-3-Llama-3.1-8B` — 4090/5090 friendly (⚠ inherits Llama 3.1 Community license)
@@ -77,7 +82,7 @@ ssh pmoves-spark "ollama pull hermes3:70b"
 huggingface-cli download unsloth/Hermes-3-Llama-3.1-8B --local-dir ~/.cache/huggingface/hermes-v4-8b
 ```
 
-**HuggingFace — NeMo Omni VL (Spark, requires NeMo >= 2.1; ⚠ verify license first):**
+**HuggingFace — `nemo-omni-vl` slot, which downloads NVLM-D-72B (Spark, requires NeMo >= 2.1; ⚠ verify license first):**
 ```bash
 huggingface-cli download nvidia/NVLM-D-72B --local-dir ~/.cache/huggingface/nemo-omni-vl
 ```

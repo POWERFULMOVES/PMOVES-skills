@@ -53,7 +53,9 @@ name=$(git config --file .gitmodules --get-regexp '^submodule\..*\.path$' | awk 
 branch=$(git config --file .gitmodules "submodule.${name}.branch" || echo main)
 cur=$(git ls-tree HEAD <submodule-path> | awk '{print $3}')
 new=$(gh api "repos/POWERFULMOVES/<fork>/git/ref/heads/$branch" --jq .object.sha)
-gh api repos/POWERFULMOVES/<fork>/compare/$cur...$new --jq .status   # must be "ahead"; "diverged" = STOP
+status=$(gh api "repos/POWERFULMOVES/<fork>/compare/$cur...$new" --jq .status) \
+  || { echo "compare failed: not promoting" >&2; exit 1; }
+[ "$status" = "ahead" ] || { echo "status=$status (need ahead): not promoting" >&2; exit 1; }
 git update-index --cacheinfo 160000,$new,<submodule-path>            # no submodule checkout needed
 ```
 Commit as `chore(submodules): promote …` → PR (CI = submodule-smoke). Batch multiple gitlinks per PR.
@@ -71,7 +73,11 @@ git clone --filter=blob:none --no-tags -b "$branch" https://github.com/POWERFULM
 cd <dir> && git remote add upstream https://github.com/<upstream>.git
 git fetch --filter=blob:none --no-tags upstream <ACTIVE_BRANCH>   # check the upstream DEFAULT — e.g. Archon's is `dev`, not `main`
 git merge --no-ff --no-commit upstream/<ACTIVE_BRANCH>
-# resolve conflicts. Lockfiles (bun.lock/package-lock) → regenerate: `bun install` preserves CVE-bump overrides
+# STOP HERE. Do not run the lines below as one block: if the merge conflicts,
+# `git add -A` would stage the conflict markers and the commit would succeed.
+# Resolve conflicts first. Lockfiles (bun.lock/package-lock) → regenerate: `bun install` preserves CVE-bump overrides
+git diff --name-only --diff-filter=U | grep -q . && { echo 'unresolved conflicts: resolve them first' >&2; exit 1; }
+git grep -nE '^(<{7}|>{7})( |$)' -- . && { echo 'conflict markers remain' >&2; exit 1; }
 git add -A && git -c core.autocrlf=false commit --no-verify --no-edit -m "Merge upstream …"   # --no-verify: local husky eslint OOMs on big merges; CI lints
 git push origin HEAD:sync/upstream-<date>-merge   # fresh branch; FF, no force needed
 gh pr create --repo POWERFULMOVES/<fork> --base "$branch" --head sync/upstream-<date>-merge ...

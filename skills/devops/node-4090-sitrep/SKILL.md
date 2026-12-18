@@ -46,6 +46,8 @@ bash .claude/scripts/node-sitrep.sh 2>/dev/null || {
   docker ps --format "table {{.Names}}\t{{.Status}}" 2>/dev/null | head -20
   echo "--- OPEN PRs ---"
   gh pr list --state open --limit 10 2>/dev/null
+  # The shared script ends with this marker; the fallback must emit it too.
+  echo "<!-- GRAPHITI_MARK: sitrep.$(hostname).$(date -u +%Y-%m-%dT%H:%M:%SZ) -->"
 }
 
 # Always runs — the shared script does not list worktrees, and a check buried

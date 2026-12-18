@@ -76,6 +76,8 @@ else
   docker ps --format "table {{.Names}}\t{{.Status}}" 2>/dev/null | head -20
   echo "--- OPEN PRs ---"
   gh pr list --state open --limit 10 2>/dev/null
+  # The shared script ends with this marker; the fallback must emit it too.
+  echo "<!-- GRAPHITI_MARK: sitrep.$(hostname).$(date -u +%Y-%m-%dT%H:%M:%SZ) -->"
 fi
 
 # --- 5090-SPECIFIC — always runs. The shared script has no node-local
@@ -166,7 +168,13 @@ curl -sf http://pmoves-z890.ts:3030/v1/models >/dev/null 2>&1 && echo "Z890 Tens
 # `127.0.0.1:8222:8222`, unlike the base compose (:9223). Do not "correct" this
 # to 9223 — and do not derive it either, since `docker port` reads the LOCAL
 # daemon and this is a remote node. Verified against the compose file 2026-09-01.
-curl -sf http://pmoves-z890.ts:8222/healthz >/dev/null 2>&1 && echo "Z890 NATS hub: reachable" || echo "Z890 NATS hub: unreachable"
+# That bind is LOOPBACK-only, so the Tailscale hostname cannot reach it from
+# here: probe it ON Z890 over SSH (needs your SSH access to Z890).
+if ssh -o BatchMode=yes -o ConnectTimeout=5 pmoves-z890.ts 'curl -sf -m 5 http://127.0.0.1:8222/healthz' >/dev/null 2>&1; then
+  echo "Z890 NATS hub: reachable"
+else
+  echo "Z890 NATS hub: unreachable (or no SSH access to Z890)"
+fi
 ```
 
 ## Run — VRAM Budget Check
