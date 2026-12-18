@@ -28,7 +28,8 @@ check() {
 }
 
 # 1. node-4090-probe SKILL.md: no BLOCKED notice
-BLOCKED=$(grep -c "BLOCKED" .claude/skills/node-4090-probe/SKILL.md 2>/dev/null || echo "99")
+BLOCKED=$(grep -c "BLOCKED" .claude/skills/node-4090-probe/SKILL.md 2>/dev/null)
+[ $? -le 1 ] || BLOCKED=99   # grep exits 1 on zero matches; only 2 (read error) is a failure
 check "SKILL.md: no BLOCKED notice" "[ \"$BLOCKED\" = \"0\" ]"
 
 # 2. json-to-profile.py: unifi_topology wired (PR #1599)
